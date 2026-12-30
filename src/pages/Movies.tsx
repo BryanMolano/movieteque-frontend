@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { useSearchMovie } from '../hooks/useSearchMovie';
 import type { MovieBasic } from '../interfaces/MovieBasic';
 import { useTranslation } from 'react-i18next';
+import { SearchHeader } from '../components/ui/SearchHeader';
 
 export function Movies() {
   const { t } = useTranslation();
@@ -24,14 +25,14 @@ export function Movies() {
   }, [searchBar]);
 
   return (
-    <Box sx={{ minHeight: '100vh', backgroundColor: COLORS.primaryDark, p: { xs: 2, md: 4 }, display: 'flex', justifyContent: 'center' }}>
-      <Box sx={{ width: '100%', maxWidth: '700px', display: 'flex', flexDirection: 'column', gap: 4 }}>
+    <Box sx={{ minHeight: '100vh', backgroundColor: COLORS.primaryDark, p: { xs: 2, md: 4 }, display: 'flex', justifyContent: 'center', position: 'relative', zIndex: 0 }}>
+      <Box sx={{ width: '100%', maxWidth: '700px', display: 'flex', flexDirection: 'column', gap: 1.5 }}>
 
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <Typography sx={{ fontWeight: 900, letterSpacing: '-1.5px', fontSize: '2rem', fontFamily: 'sans-serif', color: COLORS.primaryLight, textTransform: 'uppercase' }}>
-            {t('movies.title')}
-          </Typography>
-
+        <SearchHeader
+          title={t('movies.title')}
+          loading={isLoading && t('movies.scanning')}
+          count={`${t('movies.matches')} [ ${movies?.length || 0} ]`}
+        >
           <TextField
             fullWidth
             placeholder={t('movies.placeholder')}
@@ -46,20 +47,10 @@ export function Movies() {
             }}
             sx={inputTerminalSx}
           />
-        </Box>
+        </SearchHeader>
 
         {/* CONTENEDOR DE RESULTADOS */}
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-
-          {isLoading && (
-            <Typography color={COLORS.primaryLight} sx={{ fontFamily: 'monospace', py: 2 }}>
-              {t('movies.scanning')}
-            </Typography>
-          )}
-
-          <Typography sx={{ fontFamily: 'monospace', color: COLORS.primaryMid, mb: 1 }}>
-            {`${t('movies.matches')} [ ${movies?.length || 0} ]`}
-          </Typography>
 
           {/* LISTA DE PELÍCULAS */}
           {movies?.map((movie: MovieBasic) => (
@@ -71,11 +62,11 @@ export function Movies() {
                 justifyContent: 'space-between',
                 p: 2,
                 border: `2px solid ${COLORS.primaryMid}`,
-                backgroundColor: 'transparent',
+                backgroundColor: COLORS.primaryDark,
                 transition: 'all 0.1s linear',
                 '&:hover': {
                   borderColor: COLORS.primaryLight,
-                  backgroundColor: 'rgba(203, 211, 214, 0.05)'
+                  backgroundColor: '#15313B'
                 }
               }}
             >

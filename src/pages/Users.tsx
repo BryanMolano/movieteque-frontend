@@ -6,6 +6,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchUser } from '../hooks/useSearchUser';
 import { useTranslation } from 'react-i18next';
 import { useUser } from '../hooks/useUser';
+import { SearchHeader } from '../components/ui/SearchHeader';
 
 
 export function Users() {
@@ -34,46 +35,43 @@ export function Users() {
       backgroundColor: COLORS.primaryDark,
       p: { xs: 2, md: 4 },
       display: 'flex',
-      justifyContent: 'center'
+      justifyContent: 'center',
+      position: 'relative',
+      zIndex: 0
     }}>
 
-      <Box sx={{ width: '100%', maxWidth: '600px', display: 'flex', flexDirection: 'column', gap: 4 }}>
+      <Box sx={{ width: '100%', maxWidth: '600px', display: 'flex', flexDirection: 'column', gap: 1.5 }}>
 
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-
-          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <Typography sx={{ fontWeight: 900, letterSpacing: '-1.5px', fontSize: '2rem', fontFamily: 'sans-serif', color: COLORS.primaryLight, textTransform: 'uppercase' }}>
-              {t('usersSearch.title', '[ BUSCAR_USUARIOS ]')}
-            </Typography>
-
-            {currentUser && (
-              <Button
-                disableRipple
-                onClick={() => navigate(`/userProfile/${currentUser.id}`)}
-                sx={{
-                  minWidth: 'auto',
-                  p: '4px 12px',
-                  borderRadius: 0,
-                  fontFamily: 'monospace',
-                  fontWeight: 900,
-                  fontSize: '0.8rem',
-                  transition: 'all 0.1s linear',
-                  border: `1px solid ${COLORS.primaryMid}`,
-                  backgroundColor: 'transparent',
-                  color: COLORS.primaryMid,
-                  '&:hover': {
-                    borderColor: COLORS.primaryLight,
-                    color: COLORS.primaryLight,
-                    backgroundColor: 'rgba(203, 211, 214, 0.05)',
-                  }
-                }}
-              >
-                {t('usersSearch.myProfile', '[ MI_PERFIL ]')}
-              </Button>
-            )}
-          </Box>
-          {/* --- FIN CAMBIOS --- */}
-
+        <SearchHeader
+          title={t('usersSearch.title', '[ BUSCAR_USUARIOS ]')}
+          loading={isLoading && t('usersSearch.searching', 'BUSCANDO...')}
+          count={`${t('usersSearch.resultsFound', 'RESULTADOS ENCONTRADOS')} [ ${users?.length || 0} ]`}
+          action={currentUser && (
+            <Button
+              disableRipple
+              onClick={() => navigate(`/userProfile/${currentUser.id}`)}
+              sx={{
+                minWidth: 'auto',
+                p: '4px 12px',
+                borderRadius: 0,
+                fontFamily: 'monospace',
+                fontWeight: 900,
+                fontSize: 'clamp(0.7rem, 3.3vw, 0.8rem)',
+                transition: 'all 0.1s linear',
+                border: `1px solid ${COLORS.primaryMid}`,
+                backgroundColor: 'transparent',
+                color: COLORS.primaryMid,
+                '&:hover': {
+                  borderColor: COLORS.primaryLight,
+                  color: COLORS.primaryLight,
+                  backgroundColor: 'rgba(203, 211, 214, 0.05)',
+                }
+              }}
+            >
+              {t('usersSearch.myProfile', '[ MI_PERFIL ]')}
+            </Button>
+          )}
+        >
           <TextField
             fullWidth
             placeholder={t('usersSearch.placeholder', 'Escribe un nombre de usuario...')}
@@ -88,19 +86,10 @@ export function Users() {
             }}
             sx={inputTerminalSx}
           />
-        </Box>
+        </SearchHeader>
 
         {/* CONTENEDOR DE RESULTADOS */}
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-
-          {isLoading && (
-            <Typography color={COLORS.primaryLight} sx={{ fontFamily: 'monospace', py: 2 }}>
-              {t('usersSearch.searching', 'BUSCANDO...')}
-            </Typography>
-          )}
-          <Typography sx={{ fontFamily: 'monospace', color: COLORS.primaryMid, mb: 1 }}>
-            {`${t('usersSearch.resultsFound', 'RESULTADOS ENCONTRADOS')} [ ${users?.length || 0} ]`}
-          </Typography>
 
           {users?.map((user) => (
             <Box
@@ -111,11 +100,11 @@ export function Users() {
                 justifyContent: 'space-between',
                 p: 1.5,
                 border: `2px solid ${COLORS.primaryMid}`,
-                backgroundColor: 'transparent',
+                backgroundColor: COLORS.primaryDark,
                 transition: 'all 0.1s linear',
                 '&:hover': {
                   borderColor: COLORS.primaryLight,
-                  backgroundColor: 'rgba(203, 211, 214, 0.05)'
+                  backgroundColor: '#15313B'
                 }
               }}
             >
