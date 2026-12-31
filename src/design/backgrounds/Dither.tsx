@@ -1,7 +1,7 @@
 // Dither de React Bits (https://reactbits.dev), adaptado al Dashboard.
 // Como cada celda del tramado es de un solo color, el lienzo tiene un píxel por celda y el navegador lo amplía sin
 // suavizar: se ve igual que a resolución completa y dibuja al menos 9 veces menos píxeles.
-import { useMediaQuery, type Theme } from '@mui/material';
+import { useMedia } from '../useMedia';
 import { BackgroundCanvas, type Kit, type Scene } from './BackgroundCanvas';
 
 const TUNING = {
@@ -129,7 +129,8 @@ const createScene = (kit: Kit): Scene => {
   };
 };
 
+/** Fondo del dashboard: olas en tramado, del petróleo hondo al bronce. */
 export function Dither() {
-  const desktop = useMediaQuery((theme: Theme) => theme.breakpoints.up('md'));
+  const desktop = useMedia('(min-width: 900px)');
   return <BackgroundCanvas create={createScene} pixel={desktop ? 4 : 3} />;
 }

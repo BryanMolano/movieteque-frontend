@@ -3,9 +3,7 @@ import type { Member } from "../../interfaces/Member";
 import type { RecommendationComplete } from "../../interfaces/RecommendationComplete";
 import { useState } from "react";
 import type { Interaction } from "../../interfaces/Interaction";
-import { Box, Typography, Grid, Button, Dialog, DialogContent, DialogActions } from "@mui/material";
-import { COLORS } from "../../theme/AppTheme";
-import { mechanicalButtonStyle } from "../../theme/AppTheme";
+import { Dialog, InteractionCard, Panel, Segmented, SystemMessage } from "../../design";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import axios from "axios";
 import { movietequeApi } from "../../api/MovietequeApi";
@@ -67,180 +65,63 @@ export function RecommendationInteractions({ recommendation, isOwner, currentMem
       const response = await movietequeApi.post(`/interaction/${recommendation?.group.id}/delete`, { id: interactionToDelete?.id })
       return response.data;
     },
-    onSuccess: (data) => {
-      showToast(`[ OK ] `, 'success');
+    onSuccess: () => {
+      showToast(t('interactions.deleted'), 'success');
       queryClient.invalidateQueries({ queryKey: ['recommendation', recommendation?.id] });
       setInteractionToDelete(null);
     },
     onError: (error) => {
-      let serverMessage = "ERROR_DE_SISTEMA";
+      let serverMessage = t('common.systemError');
       if (axios.isAxiosError(error)) {
         serverMessage = error.response?.data?.message || serverMessage;
         if (Array.isArray(serverMessage)) serverMessage = serverMessage[0];
       }
-      showToast(`[ ERROR ] ${serverMessage}`, 'error');
+      showToast(serverMessage, 'error');
     }
   });
 
+  const canChange = recommendation?.recommendationState === 'Active';
+
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        height: '100%',
-        minWidth: 0,
-        border: `2px solid ${COLORS.primaryMid}`,
-        backgroundColor: COLORS.primaryDark,
-        p: 2,
-        gap: 2,
-        overflowY: 'auto',
-        '&::-webkit-scrollbar': { width: '6px' },
-        '&::-webkit-scrollbar-track': { backgroundColor: 'transparent' },
-        '&::-webkit-scrollbar-thumb': { backgroundColor: COLORS.primaryMid, borderRadius: 0 },
-      }}
-    >
-      <Typography
-        sx={{
-          fontFamily: 'sans-serif',
-          fontWeight: 900,
-          fontSize: '1.2rem',
-          letterSpacing: '-1px',
-          color: COLORS.primaryLight,
-          borderBottom: `2px solid ${COLORS.primaryMid}`,
-          pb: 1,
-          mb: 1
-        }}
-      >
-        {t('interactions.title', '> INTERACCIONES')}
-      </Typography>
+    <>
+      <Panel as="aside" title={t('interactions.title')} cut="right" scroll flush>
+        <div className="divide-y-2 divide-line">
+          <Segmented block flush size="sm" label={t('interactions.filterWho')} value={showCurrentUserInteractions ? 'MINE' : 'ALL'} onChange={(value) => setShowCurrentUserInteractions(value === 'MINE')}
+            options={[{ value: 'ALL', label: t('interactions.filterAll') }, { value: 'MINE', label: t('interactions.filterMine') }]} />
+          <Segmented block flush size="sm" label={t('interactions.filterSort')} value={sortingOption} onChange={setSortingOption}
+            options={[{ value: 'DATE', label: t('interactions.sortDate') }, { value: 'RATING', label: t('interactions.sortRating') }]} />
+          {isOwner && (
+            <Segmented block flush size="sm" label={t('interactions.filterPrivacy')} value={privacySortingOption} onChange={setPrivacySortingOption}
+              options={[{ value: 'PUBLIC', label: t('interactions.typePublic') }, { value: 'PRIVATE', label: t('interactions.typePrivate') }]} />
+          )}
+          <Segmented block flush size="sm" label={t('interactions.filterState')} value={stateOption} onChange={setStateOption}
+            options={[{ value: 'ALL', label: t('interactions.stateAll') }, { value: 'SEEN', label: t('interactions.stateSeen') }, { value: 'UNSEEN', label: t('interactions.stateUnseen') }, { value: 'SKIPPED', label: t('interactions.stateSkipped') }]} />
+        </div>
 
-      <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, mb: 2 }}>
-        <FilterRow>
-          <FilterButton active={!showCurrentUserInteractions} onClick={() => setShowCurrentUserInteractions(false)}>
-            {t('interactions.filterAll', 'TODAS')}
-          </FilterButton>
-          <FilterButton active={showCurrentUserInteractions} onClick={() => setShowCurrentUserInteractions(true)}>
-            {t('interactions.filterMine', 'MÍAS')}
-          </FilterButton>
-        </FilterRow>
-
-        <FilterRow>
-          <FilterButton active={sortingOption === 'DATE'} onClick={() => setSortingOption('DATE')}>
-            {t('interactions.sortDate', 'RECIENTES')}
-          </FilterButton>
-          <FilterButton active={sortingOption === 'RATING'} onClick={() => setSortingOption('RATING')}>
-            {t('interactions.sortRating', 'PUNTUACIÓN')}
-          </FilterButton>
-        </FilterRow>
-
-        {isOwner && (
-          <FilterRow>
-            <FilterButton active={privacySortingOption === 'PUBLIC'} onClick={() => setPrivacySortingOption('PUBLIC')}>
-              {t('interactions.typePublic', 'PÚBLICAS')}
-            </FilterButton>
-            <FilterButton active={privacySortingOption === 'PRIVATE'} onClick={() => setPrivacySortingOption('PRIVATE')}>
-              {t('interactions.typePrivate', 'PRIVADAS')}
-            </FilterButton>
-          </FilterRow>
-        )}
-
-        <FilterRow>
-          <FilterButton active={stateOption === 'ALL'} onClick={() => setStateOption('ALL')}>ALL</FilterButton>
-          <FilterButton active={stateOption === 'SEEN'} onClick={() => setStateOption('SEEN')}>SEEN</FilterButton>
-          <FilterButton active={stateOption === 'UNSEEN'} onClick={() => setStateOption('UNSEEN')}>UNS</FilterButton>
-          <FilterButton active={stateOption === 'SKIPPED'} onClick={() => setStateOption('SKIPPED')}>SKIP</FilterButton>
-        </FilterRow>
-      </Box>
-
-      {processedInteractions.length === 0 && (
-        <Typography sx={{ fontFamily: 'monospace', color: COLORS.primaryMid, textAlign: 'center', mt: 2 }}>
-          {t('interactions.empty', '>>> NO_HAY_INTERACCIONES_')}
-        </Typography>
-      )}
-
-      {processedInteractions.map((interaction) => {
-        const isMyInteraction = interaction?.member?.user?.id === currentMember?.user?.id;
-
-        return (
-          <Box
-            key={interaction.id}
-            sx={{
-              display: 'flex',
-              flexDirection: 'column',
-              p: 1.5,
-              minWidth: 0,
-              border: `2px solid ${COLORS.primaryMid}`,
-              backgroundColor: isMyInteraction ? 'rgba(97, 123, 133, 0.1)' : 'transparent',
-              transition: 'border-color 0.1s linear',
-              '&:hover': { borderColor: COLORS.primaryLight },
-              width: '100%',
-              boxSizing: 'border-box'
-            }}
-          >
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 1, minWidth: 0 }}>
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, minWidth: 0, flexGrow: 1 }}>
-                <Box
-                  sx={{
-                    width: 40,
-                    height: 40,
-                    flexShrink: 0,
-                    border: `2px solid ${COLORS.primaryMid}`,
-                    backgroundImage: `url(${interaction.member?.user?.imgUrl || '/assets/placeholder-avatar.png'})`,
-                    backgroundSize: 'cover',
-                    backgroundPosition: 'center',
-                  }}
-                />
-
-                <Box sx={{ display: 'flex', flexDirection: 'column', minWidth: 0, flexGrow: 1 }}>
-                  <Typography noWrap sx={{ fontFamily: 'monospace', color: COLORS.primaryLight, fontWeight: 900, fontSize: '1.1rem', textTransform: 'uppercase', lineHeight: 1.1 }}>
-                    {interaction.member?.nickname || interaction.member?.user?.username || 'ANONYMOUS'}
-                  </Typography>
-
-                  <Typography sx={{ fontFamily: 'monospace', color: COLORS.primaryMid, fontSize: '0.8rem', mt: 0.5, wordBreak: 'break-word' }}>
-                    #{interaction.number ?? '?'} | {formatTerminalDate(interaction.createdAt)} | [{interaction.state}] | [{interaction.type}]
-                  </Typography>
-                </Box>
-              </Box>
-
-              {interaction.rating && (
-                <Box sx={{ border: `1px solid ${COLORS.primaryMid}`, px: 1, py: 0.5, backgroundColor: 'rgba(0,0,0,0.3)', ml: 1, flexShrink: 0 }}>
-                  {/* whiteSpace nowrap preventivo */}
-                  <Typography sx={{ fontFamily: 'monospace', color: '#ffcc00', fontWeight: 900, whiteSpace: 'nowrap' }}>★ {interaction.rating}</Typography>
-                </Box>
-              )}
-            </Box>
-
-            <Box sx={{ display: 'flex', gap: 1, mt: 1, flexWrap: 'wrap' }}>
-              <Button
-                disableRipple
-                sx={interactionBtnStyle}
-                onClick={() => setInteractionToView(interaction)}
-              >
-                {t('interactions.btnView', '> VER')}
-              </Button>
-
-              {(isMyInteraction && recommendation?.recommendationState === 'Active') && (
-                <>
-                  <Button
-                    disableRipple
-                    sx={{ ...interactionBtnStyle, color: '#eab308', borderColor: '#eab308', '&:hover': { backgroundColor: 'rgba(234, 179, 8, 0.1)' } }}
-                    onClick={() => setInteractionToEdit(interaction)}
-                  >
-                    {t('interactions.btnEdit', 'EDITAR')}
-                  </Button>
-                  <Button
-                    disableRipple
-                    sx={{ ...interactionBtnStyle, color: '#ff5555', borderColor: '#ff5555', '&:hover': { backgroundColor: 'rgba(255, 85, 85, 0.1)' } }}
-                    onClick={() => setInteractionToDelete(interaction)}
-                  >
-                    {t('interactions.btnDelete', 'ELIMINAR')}
-                  </Button>
-                </>
-              )}
-            </Box>
-          </Box>
-        );
-      })}
+        <div className="grid gap-4 p-4">
+          {processedInteractions.length === 0 && <SystemMessage inline>{t('interactions.empty')}</SystemMessage>}
+          {processedInteractions.map((interaction) => {
+            const own = interaction?.member?.user?.id === currentMember?.user?.id;
+            return (
+              <InteractionCard
+                key={interaction.id}
+                own={own}
+                author={interaction.member?.nickname || interaction.member?.user?.username || t('viewInteraction.anonymousUser')}
+                avatarSrc={interaction.member?.user?.imgUrl}
+                number={interaction.number}
+                date={formatTerminalDate(interaction.createdAt)}
+                rating={interaction.rating || null}
+                state={t(`interactionModal.state.${interaction.state}`)}
+                visibility={t(`interactionModal.type.${interaction.type}`)}
+                onView={() => setInteractionToView(interaction)}
+                onEdit={own && canChange ? () => setInteractionToEdit(interaction) : undefined}
+                onDelete={own && canChange ? () => setInteractionToDelete(interaction) : undefined}
+                labels={{ view: t('interactions.btnView'), edit: t('interactions.btnEdit'), delete: t('interactions.btnDelete') }}
+              />
+            );
+          })}
+        </div>
+      </Panel>
 
       <EditInteractionModal
         key={interactionToEdit ? interactionToEdit.id : 'no-interaction-to-edit'}
@@ -261,86 +142,15 @@ export function RecommendationInteractions({ recommendation, isOwner, currentMem
       <Dialog
         open={Boolean(interactionToDelete)}
         onClose={() => setInteractionToDelete(null)}
-        PaperProps={{
-          sx: {
-            border: `2px solid #ff5555`,
-            boxShadow: `8px 8px 0px ${COLORS.accentDark}`,
-            backgroundColor: COLORS.primaryDark,
-            borderRadius: 0
-          }
-        }}
+        tone="danger"
+        title={t('interactions.deleteTitle')}
+        actions={[
+          { label: t('interactions.cancel'), onSelect: () => setInteractionToDelete(null) },
+          { label: t('interactions.confirmDelete'), tone: 'danger', loading: DeleteInteractionMutation.isPending, onSelect: () => DeleteInteractionMutation.mutate() },
+        ]}
       >
-        <Box sx={{ p: 3, pb: 1, borderBottom: `2px solid #ff5555` }}>
-          <Typography sx={{ fontWeight: 900, fontSize: '1.5rem', fontFamily: 'sans-serif', color: '#ff5555', letterSpacing: '-1px' }}>
-            {t('interactions.deleteTitle', '¿ELIMINAR INTERACCIÓN?')}
-          </Typography>
-        </Box>
-        <DialogContent sx={{ pt: 4, pb: 4 }}>
-          <Typography sx={{ fontFamily: 'monospace', color: COLORS.primaryMid }}>
-            {t('interactions.deleteBody', 'Esta acción es irreversible. ¿Deseas borrar tu interacción de esta recomendación?')}
-          </Typography>
-        </DialogContent>
-        <DialogActions sx={{ p: 3, pt: 1, gap: 2 }}>
-          <Button
-            onClick={() => setInteractionToDelete(null)}
-            disableRipple
-            sx={{ ...mechanicalButtonStyle, border: `2px solid ${COLORS.primaryMid}`, color: COLORS.primaryMid, boxShadow: `4px 4px 0px ${COLORS.accentDark}` }}
-          >
-            {t('interactions.cancel', 'CANCELAR')}
-          </Button>
-          <Button
-            onClick={() => DeleteInteractionMutation.mutate()}
-            disabled={DeleteInteractionMutation.isPending}
-            disableRipple
-            sx={{ ...mechanicalButtonStyle, bgcolor: '#ff5555', color: COLORS.primaryDark, borderColor: '#ff5555', boxShadow: `4px 4px 0px ${COLORS.accentDark}`, '&:hover': { bgcolor: '#ff7777' } }}
-          >
-            {DeleteInteractionMutation.isPending
-              ? t('interactions.deleting', 'BORRANDO...')
-              : t('interactions.confirmDelete', 'ELIMINAR')}
-          </Button>
-        </DialogActions>
+        <p>{t('interactions.deleteBody')}</p>
       </Dialog>
-    </Box>
+    </>
   );
 }
-
-const FilterRow = ({ children }: { children: React.ReactNode }) => (
-  <Box sx={{ display: 'flex', width: '100%', border: `1px solid ${COLORS.primaryMid}` }}>
-    {children}
-  </Box>
-);
-
-const FilterButton = ({ active, onClick, children }: { active: boolean, onClick: () => void, children: React.ReactNode }) => (
-  <Button
-    disableRipple
-    onClick={onClick}
-    sx={{
-      flex: 1,
-      borderRadius: 0,
-      p: '6px 8px',
-      fontFamily: 'monospace',
-      fontSize: '0.8rem',
-      fontWeight: 900,
-      backgroundColor: active ? COLORS.primaryLight : 'transparent',
-      color: active ? COLORS.primaryDark : COLORS.primaryMid,
-      borderRight: `1px solid ${COLORS.primaryMid}`,
-      '&:last-child': { borderRight: 'none' },
-      '&:hover': { backgroundColor: active ? COLORS.primaryLight : 'rgba(203, 211, 214, 0.1)' }
-    }}
-  >
-    {children}
-  </Button>
-);
-
-const interactionBtnStyle = {
-  borderRadius: 0,
-  border: `1px solid ${COLORS.primaryLight}`,
-  color: COLORS.primaryLight,
-  fontFamily: 'monospace',
-  fontSize: '0.75rem',
-  fontWeight: 'bold',
-  p: '4px 12px',
-  minWidth: 'auto',
-  transition: 'none',
-  '&:hover': { backgroundColor: 'rgba(203, 211, 214, 0.1)' }
-};

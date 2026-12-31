@@ -1,71 +1,33 @@
 import { useParams } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useMovieDetails } from '../hooks/useMovieDetails';
 import { MovieSidebar } from '../components/movies/MovieSidebar';
-import { Box, Typography } from '@mui/material';
-import { COLORS } from '../theme/AppTheme'; // Ajusta la ruta a tu archivo de colores
 import { MovieMainInfo } from '../components/movies/MovieMainInfo';
 import { MovieCredits } from '../components/movies/MovieCredits';
 import { MovieStats } from '../components/movies/MovieStats';
+import { SystemMessage } from '../design';
 
 export function MovieDetails() {
+  const { t } = useTranslation();
   const { id } = useParams();
-  const { data: movie, isLoading, isError } = useMovieDetails(id);
+  const { data: movie, isLoading } = useMovieDetails(id);
 
-  if (isLoading) {
+  if (!movie) {
     return (
-      <Box sx={{ minHeight: '100vh', backgroundColor: COLORS.primaryDark, p: 4 }}>
-        <Typography sx={{ color: COLORS.primaryLight, fontFamily: 'monospace' }}>
-          {`>>> ESCANEANDO_DATOS..._`}
-        </Typography>
-      </Box>
-    );
-  }
-
-  if (isError || !movie) {
-    return (
-      <Box sx={{ minHeight: '100vh', backgroundColor: COLORS.primaryDark, p: 4 }}>
-        <Typography sx={{ color: 'red', fontFamily: 'monospace' }}>
-          [ ERROR_CRÍTICO_EN_SISTEMA ]
-        </Typography>
-      </Box>
+      <main className="mx-auto max-w-dialog p-4 md:p-8">
+        <SystemMessage kind={isLoading ? 'loading' : 'error'}>{isLoading ? t('movieMain.loading') : t('movieMain.error')}</SystemMessage>
+      </main>
     );
   }
 
   return (
-    <Box
-      sx={{
-        minHeight: '100vh',
-        backgroundColor: COLORS.primaryDark,
-        width: '100%',
-        p: { xs: 2, md: 4 },
-        display: 'grid',
-        gridTemplateColumns: { xs: '1fr', md: '1fr 2fr' },
-        gap: 4,
-        alignItems: 'start'
-      }}
-    >
-      <Box
-        component="aside"
-        sx={{
-          position: { md: 'sticky' },
-          top: { md: '2rem' },
-
-          maxHeight: { md: 'calc(100vh - 4rem)' },
-          overflowY: 'auto',
-
-          '&::-webkit-scrollbar': { width: '0px' },
-        }}
-      >
-        <MovieSidebar movie={movie} />
-      </Box>
-
-      <Box component="main" sx={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
-
+    <main className="mx-auto grid max-w-[1300px] grid-cols-[minmax(0,1fr)] gap-8 p-4 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:gap-12 md:p-8">
+      <MovieSidebar movie={movie} />
+      <article className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-8">
         <MovieMainInfo movie={movie} />
         <MovieCredits movie={movie} />
         <MovieStats movie={movie} />
-
-      </Box>
-    </Box >
+      </article>
+    </main>
   );
 }

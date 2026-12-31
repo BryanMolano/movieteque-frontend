@@ -1,7 +1,6 @@
 // GradientASCII de React Bits (https://reactbits.dev), adaptado a los buscadores de películas y usuarios.
 // La luz y la elección de cada carácter se calculan una vez por celda, en dos texturas diminutas. Los caracteres se
 // dibujan al tamaño exacto en píxeles de la pantalla, así que cada píxel solo hace tres consultas y salen nítidos.
-import { Box } from '@mui/material';
 import { BackgroundCanvas, type Kit, type Scene, type View } from './BackgroundCanvas';
 
 const TUNING = {
@@ -290,7 +289,7 @@ const searchScene = createScene(aroundSearch);
 export function GradientAscii({ phone }: { phone: boolean }) {
   return (
     <>
-      <Box sx={{ position: 'fixed', inset: 0, zIndex: -1, backgroundColor: TUNING.background }} />
+      <div className="fixed inset-0 -z-1 bg-petrol-900" />
       <BackgroundCanvas
         key={phone ? 'phone' : 'wide'}
         create={phone ? searchScene : contentScene}

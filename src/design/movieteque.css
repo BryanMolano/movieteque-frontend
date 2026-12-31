@@ -1,0 +1,328 @@
+/* Movieteque — tokens, tema de Tailwind v4 y utilidades. Impórtala una vez, en main.tsx. */
+@import "tailwindcss";
+@import "@fontsource-variable/monaspace-krypton/wdth.css";
+
+/* Krypton a ancho 125 con nombre propio, para el logo que se mueve: un lienzo no puede pedir el ancho en Safari.
+   Es el mismo archivo de arriba, así que no se descarga dos veces. */
+@font-face {
+  font-family: "Krypton Wide";
+  font-weight: 200 800;
+  font-stretch: 125%;
+  font-display: swap;
+  src: url("@fontsource-variable/monaspace-krypton/files/monaspace-krypton-latin-wdth-normal.woff2") format("woff2-variations");
+}
+
+:root {
+  --petrol-950: #06161D;
+  --petrol-900: #071C25;
+  --petrol-800: #0B2833;
+  --petrol-700: #0E3240;
+  --petrol-600: #17404F;
+  --petrol-500: #1D4A59;
+  --steel-500: #617B85;
+  --steel-300: #9BAFB7;
+  --mist-200: #CBD3D6;
+  --mist-50: #EEF2F3;
+  --bronze-700: #595149;
+  --bronze-600: #6E6258;
+  --bronze-500: #988775;
+  --bronze-400: #B59F88;
+  --sand-200: #D6D1CB;
+  --sand-100: #E4DCD2;
+  --amber-400: #F3BA44;
+  --coral-400: #EF7462;
+  --phosphor-400: #7CD591;
+  --ground: var(--petrol-800);
+  --well: var(--petrol-950);
+  --plate: var(--petrol-700);
+  --plate-hover: var(--petrol-600);
+  --light: var(--mist-200);
+  --light-hover: var(--mist-50);
+  --paper: var(--sand-100);
+  --line: var(--steel-500);
+  --line-strong: var(--mist-200);
+  --fg: var(--mist-200);
+  --fg-muted: var(--steel-300);
+  --on-light: var(--petrol-800);
+  --on-light-muted: var(--petrol-500);
+  --on-paper: var(--petrol-950);
+  --on-paper-muted: var(--bronze-700);
+  --bronze: var(--bronze-500);
+  --bronze-text: var(--bronze-400);
+  --edge: var(--bronze-700);
+  --on-edge: var(--sand-100);
+  --shade: #020A0E;
+  --score: var(--amber-400);
+  --danger: var(--coral-400);
+  --ok: var(--phosphor-400);
+  --on-signal: var(--petrol-950);
+  --focus: var(--amber-400);
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --radius-none: 0;
+  --shadow-press: 4px 4px 0 0 #595149;
+  --shadow-primary: 4px 4px 0 0 #988775;
+  --shadow-float: 10px 10px 0 0 #020A0E;
+  --cut-sm: 8px;
+  --cut-md: 14px;
+  --cut-lg: 28px;
+  --bar: 64px;
+  --below-bar: calc(100dvh - var(--bar) - 2px); /* lo que queda libre bajo la barra y su línea */
+  --control-sm: 32px;
+  --control-md: 44px;
+  --control-lg: 56px;
+  --poster-w: 140px;
+  --poster-row-w: 90px;
+  --side: 300px;
+  --page-form: 444px;
+  --page-dialog: 600px;
+  --page-search: 700px;
+  --page-profile: 800px;
+  --page-main: 900px;
+  --font-krypton: "Monaspace Krypton Variable", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+}
+
+/* ───────── Tema: solo existe lo que está aquí ─────────
+   `--*: initial` borra la paleta, los tamaños y los cortes de Tailwind. Una clase fuera del sistema no compila. */
+@theme inline {
+  --*: initial;
+  --spacing: 4px;
+
+  /* Los cortes de Material UI, para que la distribución no se mueva. */
+  --breakpoint-sm: 600px;
+  --breakpoint-md: 900px;
+  --breakpoint-lg: 1200px;
+  --breakpoint-xl: 1536px;
+
+  --font-mono: var(--font-krypton);
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 700;
+  --font-weight-black: 800;
+
+  --text-display: 3.5rem;
+  --text-display--line-height: 1;
+  --text-display--font-weight: 800;
+  --text-display--letter-spacing: -0.04em;
+  --text-title: 2rem;
+  --text-title--line-height: 1.1;
+  --text-title--font-weight: 800;
+  --text-title--letter-spacing: -0.03em;
+  --text-heading: 1.375rem;
+  --text-heading--line-height: 1.2;
+  --text-heading--font-weight: 800;
+  --text-heading--letter-spacing: -0.02em;
+  --text-name: 1.0625rem;
+  --text-name--line-height: 1.3;
+  --text-name--font-weight: 700;
+  --text-name--letter-spacing: 0;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.6;
+  --text-body--font-weight: 400;
+  --text-body--letter-spacing: 0;
+  --text-data: 0.8125rem;
+  --text-data--line-height: 1.5;
+  --text-data--font-weight: 500;
+  --text-data--letter-spacing: 0;
+  --text-button: 0.875rem;
+  --text-button--line-height: 1.2;
+  --text-button--font-weight: 700;
+  --text-button--letter-spacing: 0;
+  --text-label: 0.75rem;
+  --text-label--line-height: 1.3;
+  --text-label--font-weight: 700;
+  --text-label--letter-spacing: 0.04em;
+  --text-figure: 2.5rem;
+  --text-figure--line-height: 1;
+  --text-figure--font-weight: 800;
+  --text-figure--letter-spacing: -0.04em;
+
+  /* En píxeles y no como variable: `@form:` compila a una consulta de contenedor, y ahí CSS no acepta var(). */
+  --container-form: 444px;
+  --container-dialog: 600px;
+  --container-search: 700px;
+  --container-profile: 800px;
+  --container-main: 900px;
+
+  --color-petrol-950: var(--petrol-950);
+  --color-petrol-900: var(--petrol-900);
+  --color-petrol-800: var(--petrol-800);
+  --color-petrol-700: var(--petrol-700);
+  --color-petrol-600: var(--petrol-600);
+  --color-petrol-500: var(--petrol-500);
+  --color-steel-500: var(--steel-500);
+  --color-steel-300: var(--steel-300);
+  --color-mist-200: var(--mist-200);
+  --color-mist-50: var(--mist-50);
+  --color-bronze-700: var(--bronze-700);
+  --color-bronze-600: var(--bronze-600);
+  --color-bronze-500: var(--bronze-500);
+  --color-bronze-400: var(--bronze-400);
+  --color-sand-200: var(--sand-200);
+  --color-sand-100: var(--sand-100);
+  --color-amber-400: var(--amber-400);
+  --color-coral-400: var(--coral-400);
+  --color-phosphor-400: var(--phosphor-400);
+  --color-ground: var(--ground);
+  --color-well: var(--well);
+  --color-plate: var(--plate);
+  --color-plate-hover: var(--plate-hover);
+  --color-light: var(--light);
+  --color-light-hover: var(--light-hover);
+  --color-paper: var(--paper);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-on-light: var(--on-light);
+  --color-on-light-muted: var(--on-light-muted);
+  --color-on-paper: var(--on-paper);
+  --color-on-paper-muted: var(--on-paper-muted);
+  --color-bronze: var(--bronze);
+  --color-bronze-text: var(--bronze-text);
+  --color-edge: var(--edge);
+  --color-on-edge: var(--on-edge);
+  --color-shade: var(--shade);
+  --color-score: var(--score);
+  --color-danger: var(--danger);
+  --color-ok: var(--ok);
+  --color-on-signal: var(--on-signal);
+  --color-focus: var(--focus);
+}
+
+/* ───────── Piezas del lenguaje: lo que Tailwind no trae y la M sí ───────── */
+
+/* Ninguna se hereda: cada pieza declara la suya o no la tiene. */
+@property --cut { syntax: "<length>"; inherits: false; initial-value: 14px; }
+@property --drop { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --drop-color { syntax: "*"; inherits: false; }
+@property --rim { syntax: "*"; inherits: false; }
+
+@layer base {
+  html { background-color: var(--ground); color-scheme: dark; }
+  body { font-family: var(--font-krypton); color: var(--fg); font-size: 0.9375rem; line-height: 1.6; font-synthesis: none;
+    /* Un usuario o un enlace sin espacios se parte antes que salirse de su pieza. */
+    overflow-wrap: break-word; }
+  button, [role="button"], summary, select, label[for] { cursor: pointer; }
+  :disabled, [aria-disabled="true"] { cursor: not-allowed; }
+  ::selection { background-color: var(--light); color: var(--on-light); }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  input, select { text-overflow: ellipsis; }
+  * { scrollbar-width: thin; scrollbar-color: var(--line) var(--well); }
+  /* Con un diálogo abierto la página de atrás no se mueve. */
+  html:has(dialog:modal) { overflow: hidden; }
+}
+
+/* rim-<color>: el borde de 2px. Además le dice al chaflán de qué color trazar la diagonal. */
+@utility rim-* {
+  --rim: --value(--color-*);
+  border: 2px solid --value(--color-*);
+}
+
+/* cut-tr / cut-tl / cut-t: chaflán a 45°. El recorte abarca la sombra dura, así que no hace falta un contenedor.
+   La diagonal la dibuja ::after por encima del contenido. Para fijar una pieza cortada, fija su contenedor. */
+@utility cut-tr {
+  position: relative;
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, calc(100% + var(--drop)) calc(var(--cut) + var(--drop)), calc(100% + var(--drop)) calc(100% + var(--drop)), 0 calc(100% + var(--drop)));
+  &::after {
+    --cut: inherit; --rim: inherit; content: ""; position: absolute; inset: -2px; z-index: 1; pointer-events: none;
+    background: linear-gradient(225deg, var(--rim, transparent) calc(var(--cut) * 0.70711 + 2px), transparent calc(var(--cut) * 0.70711 + 2.7px));
+  }
+  &:focus-visible { outline-color: currentColor; outline-offset: -8px; }
+}
+@utility cut-tl {
+  position: relative;
+  clip-path: polygon(var(--cut) 0, calc(100% + var(--drop)) 0, calc(100% + var(--drop)) calc(100% + var(--drop)), 0 calc(100% + var(--drop)), 0 var(--cut));
+  &::after {
+    --cut: inherit; --rim: inherit; content: ""; position: absolute; inset: -2px; z-index: 1; pointer-events: none;
+    background: linear-gradient(135deg, var(--rim, transparent) calc(var(--cut) * 0.70711 + 2px), transparent calc(var(--cut) * 0.70711 + 2.7px));
+  }
+  &:focus-visible { outline-color: currentColor; outline-offset: -8px; }
+}
+@utility cut-t {
+  position: relative;
+  clip-path: polygon(var(--cut) 0, calc(100% - var(--cut)) 0, calc(100% + var(--drop)) calc(var(--cut) + var(--drop)), calc(100% + var(--drop)) calc(100% + var(--drop)), 0 calc(100% + var(--drop)), 0 var(--cut));
+  &::after {
+    --cut: inherit; --rim: inherit; content: ""; position: absolute; inset: -2px; z-index: 1; pointer-events: none;
+    background:
+      linear-gradient(135deg, var(--rim, transparent) calc(var(--cut) * 0.70711 + 2px), transparent calc(var(--cut) * 0.70711 + 2.7px)) left / 50% 100% no-repeat,
+      linear-gradient(225deg, var(--rim, transparent) calc(var(--cut) * 0.70711 + 2px), transparent calc(var(--cut) * 0.70711 + 2.7px)) right / 50% 100% no-repeat;
+  }
+}
+@utility cut-sm { --cut: 8px; }
+@utility cut-lg { --cut: 28px; }
+
+/* raise: el canto. press: al pulsar, la pieza ocupa el sitio de su sombra. */
+@utility raise { --drop: 4px; box-shadow: 4px 4px 0 0 var(--drop-color, var(--edge)); }
+@utility raise-bronze { --drop-color: var(--bronze); }
+@utility raise-float { --drop: 10px; box-shadow: 10px 10px 0 0 var(--shade); }
+@utility press {
+  &:active:not(:disabled) { translate: var(--drop) var(--drop); box-shadow: none; }
+}
+
+/* off: lo que ahora no se puede pulsar. Tramado y sin canto; nunca transparencia. */
+@utility off {
+  &:disabled {
+    --rim: var(--line); border-color: var(--line); box-shadow: none; color: var(--fg-muted); background-color: var(--ground);
+    background-image: conic-gradient(var(--petrol-600) 25%, transparent 0); background-size: 8px 8px;
+  }
+}
+
+/* reverse: vídeo inverso. Redefine los papeles, así que lo de dentro se adapta solo. */
+@utility reverse {
+  --fg: var(--on-light); --fg-muted: var(--on-light-muted); --line: var(--on-light-muted); --line-strong: var(--on-light);
+  --bronze-text: var(--on-light-muted); --score: var(--on-light); --danger: var(--on-light); --ok: var(--on-light);
+  background-color: var(--light); color: var(--on-light);
+}
+/* paper: la reseña impresa. */
+@utility paper {
+  --fg: var(--on-paper); --fg-muted: var(--on-paper-muted); --line: var(--on-paper-muted); --line-strong: var(--on-paper);
+  --bronze-text: var(--on-paper-muted); --score: var(--on-paper); --focus: var(--on-paper);
+  background-color: var(--paper); color: var(--on-paper);
+}
+
+/* wide: el ancho 125 de Krypton, el de la M. canto: el borde de bronce bajo la letra grande. */
+@utility wide { font-variation-settings: "wdth" 125; }
+@utility canto { text-shadow: 0 0.07em 0 var(--bronze); }
+@utility canto-none { text-shadow: none; }
+
+/* dither-<25|50|75>: tramado de celdas de 4px, como el fondo del dashboard. Color: `[--dither:var(--…)]`. */
+@utility dither-25 { background-image: conic-gradient(var(--dither, var(--line)) 25%, transparent 0); background-size: 8px 8px; }
+@utility dither-50 { background-image: conic-gradient(var(--dither, var(--line)) 25%, transparent 0 50%, var(--dither, var(--line)) 0 75%, transparent 0); background-size: 8px 8px; }
+@utility dither-75 { background-image: conic-gradient(transparent 25%, var(--dither, var(--line)) 0); background-size: 8px 8px; }
+
+/* link: enlace dentro de un texto. Subrayado siempre; en vídeo inverso bajo el cursor. */
+@utility link { text-decoration: underline; text-underline-offset: 3px; &:hover { background-color: var(--light); color: var(--on-light); text-decoration: none; } }
+
+/* leader: los puntos que unen una clave con su valor. */
+@utility leader { flex: 1 1 16px; min-width: 16px; height: 2px; align-self: baseline; background: repeating-linear-gradient(90deg, var(--line) 0 2px, transparent 0 8px); }
+
+/* caret: el guion bajo que parpadea cuando el sistema espera. */
+@utility caret { &::after { content: "_"; animation: mt-blink 1s steps(2, jump-none) infinite; } }
+@keyframes mt-blink { to { opacity: 0; } }
+
+/* focus-in: anillo por dentro, para lo que vive pegado a otra pieza o dentro de un scroll. */
+@utility focus-in { &:focus-visible { outline-color: currentColor; outline-offset: -5px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* ticket: el boleto de la reseña. Muescas a 45° donde el talón se separa. El alto del talón depende del ancho del contenedor. */
+@utility ticket {
+  --notch: 10px; --stub: 216px;
+  @container (width >= 444px) { --stub: 128px; }
+  @container (width >= 600px) { --stub: 112px; }
+  clip-path: polygon(0 0, calc(100% - 28px) 0, 100% 28px, 100% calc(100% - var(--stub) - var(--notch)), calc(100% - var(--notch)) calc(100% - var(--stub)), 100% calc(100% - var(--stub) + var(--notch)), 100% 100%, 0 100%, 0 calc(100% - var(--stub) + var(--notch)), var(--notch) calc(100% - var(--stub)), 0 calc(100% - var(--stub) - var(--notch)));
+}
+@utility ticket-stub {
+  height: var(--stub);
+  background-image: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 0 12px);
+  background-size: calc(100% - 40px) 2px; background-position: 20px 0; background-repeat: no-repeat;
+}

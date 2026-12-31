@@ -1,7 +1,7 @@
-import { createContext, useState, useContext } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
-import { Snackbar, Alert } from '@mui/material';
-import { COLORS } from '../theme/AppTheme'; // Ajusta la ruta a tu tema
+import { useTranslation } from 'react-i18next';
+import { Toast, ToastRegion } from '../design';
 
 type ToastSeverity = 'success' | 'error' | 'info';
 
@@ -12,50 +12,23 @@ interface ToastContextProps {
 const ToastContext = createContext<ToastContextProps | undefined>(undefined);
 
 export function ToastProvider({ children }: { children: ReactNode }) {
-  const [toast, setToast] = useState({
-    open: false,
-    message: '',
-    severity: 'info' as ToastSeverity,
-  });
+  const { t } = useTranslation();
+  const [toast, setToast] = useState<{ message: string; severity: ToastSeverity } | null>(null);
+  const hide = useCallback(() => setToast(null), []);
+  const showToast = useCallback((message: string, severity: ToastSeverity = 'info') => setToast({ message, severity }), []);
 
-  const showToast = (message: string, severity: ToastSeverity = 'info') => {
-    setToast({ open: true, message, severity });
-  };
-
-  const handleClose = (event?: React.SyntheticEvent | Event, reason?: string) => {
-    if (reason === 'clickaway') return;
-    setToast((prev) => ({ ...prev, open: false }));
-  };
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(hide, 4000);
+    return () => clearTimeout(timer);
+  }, [toast, hide]);
 
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
-
-      <Snackbar
-        open={toast.open}
-        autoHideDuration={4000}
-        onClose={handleClose}
-        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
-      >
-        <Alert
-          onClose={handleClose}
-          severity={toast.severity}
-          icon={false}
-          sx={{
-            borderRadius: 0,
-            border: `2px solid ${toast.severity === 'error' ? '#ff5555' : COLORS.primaryLight}`,
-            backgroundColor: COLORS.primaryDark,
-            color: toast.severity === 'error' ? '#ff5555' : COLORS.primaryLight,
-            fontFamily: 'monospace',
-            fontWeight: 900,
-            fontSize: '1rem',
-            boxShadow: `4px 4px 0px ${toast.severity === 'error' ? '#551111' : COLORS.accentMid}`,
-            '& .MuiAlert-action': { color: 'inherit' }
-          }}
-        >
-          {toast.message}
-        </Alert>
-      </Snackbar>
+      <ToastRegion>
+        {toast && <Toast kind={toast.severity === 'success' ? 'ok' : toast.severity} onClose={hide} labels={{ ok: 'Ok', error: 'Error', info: 'Info', close: t('common.close') }}>{toast.message}</Toast>}
+      </ToastRegion>
     </ToastContext.Provider>
   );
 }

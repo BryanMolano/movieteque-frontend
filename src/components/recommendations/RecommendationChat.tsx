@@ -1,10 +1,8 @@
-import { Typography, TextField, Button, Box } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { COLORS, terminalInputStyle, mechanicalButtonStyle } from '../../theme/AppTheme';
+import { ChatComposer, ChatDivider, ChatMessage, Panel, SystemMessage } from '../../design';
 import type { Member } from '../../interfaces/Member';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import type { Message } from '../../interfaces/Message';
-import type { Recommendation } from '../../interfaces/Recommendation';
 import { useQueryClient, useQuery } from '@tanstack/react-query';
 import { movietequeApi } from '../../api/MovietequeApi';
 import { io, Socket } from 'socket.io-client';
@@ -73,13 +71,28 @@ export function RecommendationChat({ recommendation, currentMember }: Recommenda
 
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    // Solo baja el chat: scrollIntoView movía también la página en el teléfono (E22)
+    const box = messagesEndRef.current?.parentElement;
+    box?.scrollTo({ top: box.scrollHeight });
   }
 
 
   useEffect(() => {
     scrollToBottom();
   }, [messagesFromDB]);
+
+  // Con la pestaña de interacciones abierta el chat no tiene tamaño y no puede bajar: baja al volver a verse.
+  useEffect(() => {
+    const box = messagesEndRef.current?.parentElement;
+    if (!box) return;
+    let height = box.clientHeight;
+    const watch = new ResizeObserver(() => {
+      if (height === 0 && box.clientHeight > 0) scrollToBottom();
+      height = box.clientHeight;
+    });
+    watch.observe(box);
+    return () => watch.disconnect();
+  }, []);
 
 
   const handleSendMessage = () => {
@@ -104,158 +117,26 @@ export function RecommendationChat({ recommendation, currentMember }: Recommenda
   if (!recommendation) return null;
 
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        height: '100%',
-        border: `2px solid ${COLORS.primaryMid}`,
-        backgroundColor: COLORS.primaryDark,
-        position: 'relative',
-      }}
+    <Panel
+      title={t('chat.title')}
+      meta={recommendation.movie.name}
+      scroll
+      sunken
+      footer={<ChatComposer value={inputMessage} onChange={setInputMessage} onSend={handleSendMessage} placeholder={t('chat.inputPlaceholder')} sendLabel={t('chat.send')} />}
     >
-      {/* HEADER DEL CHAT */}
-      <Box sx={{ p: 2, borderBottom: `2px solid ${COLORS.primaryMid}`, backgroundColor: 'rgba(0,0,0,0.2)' }}>
-        <Typography sx={{ fontFamily: 'sans-serif', fontWeight: 900, fontSize: '1.2rem', color: COLORS.primaryLight, letterSpacing: '-1px', textTransform: 'uppercase' }}>
-          {t('chat.title', '> TERMINAL DE COMUNICACIÓN')}
-        </Typography>
-        <Typography sx={{ fontFamily: 'monospace', color: '#55ff55', fontSize: '0.8rem' }}>
-          [ {recommendation.movie.name} ]
-        </Typography>
-      </Box>
-
-      <Box
-        sx={{
-          flexGrow: 1,
-          p: { xs: 2, md: 3 },
-          display: 'flex',
-          flexDirection: 'column',
-          gap: 3,
-          overflowY: 'auto',
-          '&::-webkit-scrollbar': { width: '6px' },
-          '&::-webkit-scrollbar-track': { backgroundColor: 'transparent' },
-          '&::-webkit-scrollbar-thumb': { backgroundColor: COLORS.primaryMid, borderRadius: 0 },
-        }}
-      >
-        {isLoading && (
-          <Typography sx={{ fontFamily: 'monospace', color: COLORS.primaryMid, textAlign: 'center', mt: 4 }}>
-            {t('chat.loading', '>>> CARGANDO_HISTORIAL_')}
-          </Typography>
-        )}
-
+      {isLoading && <SystemMessage inline kind="loading">{t('chat.loading')}</SystemMessage>}
+      <div className="flex flex-col gap-6">
         {messagesFromDB?.map((msg, index, array) => {
-          const isMine = msg.user.id === currentMember?.user.id;
-          const senderInfo = getSenderInfo(msg.user);
-
-          const showDateDivider = index === 0 || !isSameDay(msg.createdAt, array[index - 1].createdAt);
-
+          const sender = getSenderInfo(msg.user);
           return (
             <Fragment key={msg.id}>
-
-              {/* DIVISOR DE FECHA BRUTALISTA */}
-              {showDateDivider && (
-                <Box sx={{ display: 'flex', justifyContent: 'center', my: 2, width: '100%' }}>
-                  <Box sx={{
-                    backgroundColor: COLORS.primaryMid,
-                    border: `1px solid ${COLORS.primaryLight}`,
-                    boxShadow: `2px 2px 0px ${COLORS.accentDark}`,
-                    px: 2,
-                    py: 0.5
-                  }}>
-                    <Typography sx={{ fontFamily: 'monospace', color: COLORS.primaryDark, fontSize: '0.75rem', fontWeight: 900, textTransform: 'uppercase' }}>
-                      {getDateDividerLabel(msg.createdAt, t)}
-                    </Typography>
-                  </Box>
-                </Box>
-              )}
-
-              {/* MENSAJE */}
-              <Box
-                sx={{
-                  display: 'flex',
-                  // Si es mío, se invierte la fila (avatar a la derecha, texto a la izquierda)
-                  flexDirection: isMine ? 'row-reverse' : 'row',
-                  gap: 2,
-                  alignSelf: isMine ? 'flex-end' : 'flex-start',
-                  maxWidth: '85%',
-                }}
-              >
-                {/* Avatar Cuadrado Brutalista */}
-                <Box
-                  component="img"
-                  src={senderInfo.imgUrl}
-                  alt={senderInfo.name}
-                  sx={{
-                    width: 40,
-                    height: 40,
-                    flexShrink: 0,
-                    border: `2px solid ${isMine ? COLORS.primaryLight : COLORS.primaryMid}`,
-                    objectFit: 'cover',
-                    boxShadow: `2px 2px 0px ${COLORS.accentDark}`
-                  }}
-                />
-
-                {/* Contenedor del Mensaje */}
-                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: isMine ? 'flex-end' : 'flex-start' }}>
-
-                  {/* Metadatos (Nombre y Hora) */}
-                  <Typography sx={{ fontFamily: 'monospace', color: isMine ? COLORS.primaryLight : COLORS.primaryMid, fontSize: '0.75rem', mb: 0.5, fontWeight: 900, textTransform: 'uppercase' }}>
-                    [{senderInfo.name}] _ {formatTime(msg.createdAt)}
-                  </Typography>
-
-                  <Box
-                    sx={{
-                      backgroundColor: isMine ? 'rgba(203, 211, 214, 0.1)' : 'transparent',
-                      border: `2px solid ${isMine ? COLORS.primaryLight : COLORS.primaryMid}`,
-                      p: 1.5,
-                      position: 'relative',
-                      // Decoración brutalista opcional: un pequeño borde extra
-                      borderRight: isMine ? `6px solid ${COLORS.primaryLight}` : `2px solid ${COLORS.primaryMid}`,
-                      borderLeft: !isMine ? `6px solid ${COLORS.primaryMid}` : `2px solid ${COLORS.primaryLight}`,
-                    }}
-                  >
-                    <Typography sx={{ fontFamily: 'sans-serif', color: COLORS.primaryLight, fontSize: '0.95rem', whiteSpace: 'pre-wrap', lineHeight: 1.4 }}>
-                      {msg.message}
-                    </Typography>
-                  </Box>
-                </Box>
-
-              </Box>
+              {(index === 0 || !isSameDay(msg.createdAt, array[index - 1].createdAt)) && <ChatDivider>{getDateDividerLabel(msg.createdAt, t)}</ChatDivider>}
+              <ChatMessage author={sender.name} time={formatTime(msg.createdAt)} avatarSrc={sender.imgUrl} own={msg.user.id === currentMember?.user.id}>{msg.message}</ChatMessage>
             </Fragment>
           );
         })}
-        <div ref={messagesEndRef} />
-      </Box>
-
-      {/* ÁREA DE INPUT (FIJA ABAJO) */}
-      <Box sx={{ p: 2, borderTop: `2px solid ${COLORS.primaryMid}`, backgroundColor: 'rgba(0,0,0,0.2)' }}>
-        <Box sx={{ display: 'flex', gap: 2 }}>
-          <TextField
-            fullWidth
-            placeholder={t('chat.inputPlaceholder', 'Escribe un mensaje..._')}
-            variant="outlined"
-            size="small"
-            value={inputMessage}
-            onChange={(e) => setInputMessage(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
-            sx={terminalInputStyle}
-          />
-          <Button
-            disableRipple
-            onClick={handleSendMessage}
-            sx={{
-              ...mechanicalButtonStyle,
-              bgcolor: COLORS.primaryLight,
-              color: COLORS.primaryDark,
-              boxShadow: `3px 3px 0px ${COLORS.accentDark}`,
-              p: '0 24px',
-              '&:hover': { filter: 'brightness(1.1)' }
-            }}
-          >
-            {t('chat.send', 'ENVIAR')}
-          </Button>
-        </Box>
-      </Box>
-    </Box>
+      </div>
+      <div ref={messagesEndRef} />
+    </Panel>
   );
 }

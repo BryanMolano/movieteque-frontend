@@ -61,19 +61,19 @@ export const isSameDay = (dateString1: string, dateString2: string): boolean => 
 
 export const getDateDividerLabel = (dateString: string, t: any): string => {
   const date = getSafeDate(dateString);
-  if (!date) return '[ ??/??/???? ]';
+  if (!date) return '??/??/????';
 
   const today = new Date();
   const yesterday = new Date();
   yesterday.setDate(today.getDate() - 1);
 
   if (date.toDateString() === today.toDateString()) {
-    return t('chat.today', '[ HOY ]');
+    return t('chat.today');
   }
   if (date.toDateString() === yesterday.toDateString()) {
-    return t('chat.yesterday', '[ AYER ]');
+    return t('chat.yesterday');
   }
 
   // Reutilizamos nuestra propia función brutalista para los días anteriores
-  return `[ ${formatTerminalDate(dateString)} ]`;
+  return formatTerminalDate(dateString);
 };

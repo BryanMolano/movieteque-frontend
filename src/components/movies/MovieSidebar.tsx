@@ -1,11 +1,9 @@
-import { Box, Button } from '@mui/material';
 import type { MovieDetails } from '../../interfaces/MovieDetails';
-import { COLORS } from '../../theme/AppTheme';
 import { useState } from 'react';
-import { PostersGallery } from './PosterGalleryModal';
-import { BackdropsGallery } from './BackdropGalleryModal';
+import { ImagesGallery } from './ImagesGallery';
 import { RecommendationMovieModal } from './RecommendationMovieModal';
 import { useTranslation } from 'react-i18next';
+import { ActionList, Button } from '../../design';
 
 interface Props {
   movie: MovieDetails;
@@ -13,11 +11,11 @@ interface Props {
 
 export function MovieSidebar({ movie }: Props) {
   const { t } = useTranslation();
-  const posterUrl = movie?.poster_path
+  const posterUrl = movie.poster_path
     ? `https://image.tmdb.org/t/p/w500${movie.poster_path}`
     : '/assets/placeholder-movie.png';
 
-  const logoUrl = movie?.logos?.[0]?.file_path
+  const logoUrl = movie.logos?.[0]?.file_path
     ? `https://image.tmdb.org/t/p/w300${movie.logos[0].file_path}`
     : null;
   const [isPostersModalOpen, setIsPostersModalOpen] = useState<boolean>(false)
@@ -26,143 +24,43 @@ export function MovieSidebar({ movie }: Props) {
 
   const [isRecommendationModalOpen, setIsRecommendationModalOpen] = useState<boolean>(false)
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 2,
-        maxWidth: '350px',
-        width: '100%',
-        margin: '0 auto'
-      }}
-    >
-      <Box
-        sx={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          width: '100%',
-          mb: 0.5
-        }}
-      >
-        {/* Botón 1: Posters */}
-        <Button
-          disableRipple
-          onClick={() => setIsPostersModalOpen(true)}
-          sx={{
-            minWidth: 'auto',
-            p: '2px 4px',
-            fontSize: '0.7rem',
-            color: COLORS.primaryMid,
-            fontFamily: 'monospace',
-            '&:hover': {
-              color: COLORS.primaryLight,
-              backgroundColor: 'transparent',
-              textDecoration: 'underline'
-            }
-          }}
-        >
-          {t('movieSidebar.viewPosters')}
-        </Button>
-
-        <PostersGallery
-          open={isPostersModalOpen}
-          onClose={() => setIsPostersModalOpen(false)}
-          posters={movie.posters}
-
+    // En pantallas bajas la columna se estrecha: el póster y el botón siempre caben a la vista.
+    <aside className="mx-auto grid w-full max-w-[400px] content-start gap-5 self-start md:sticky md:top-24 md:max-w-[clamp(200px,(100dvh-240px)/1.5,350px)]">
+      <div className="divide-y-2 divide-line rim-line">
+        <ActionList
+          row
+          flush
+          actions={[
+            { id: 'posters', label: t('movieSidebar.viewPosters'), onSelect: () => setIsPostersModalOpen(true) },
+            { id: 'stills', label: t('movieSidebar.viewStills'), onSelect: () => setIsBackdropsModalOpen(true) },
+          ]}
         />
-        {/* Botón 2: Imágenes */}
-        <Button
-          disableRipple
-          onClick={() => setIsBackdropsModalOpen(true)}
-          sx={{
-            minWidth: 'auto',
-            p: '2px 4px',
-            fontSize: '0.7rem',
-            color: COLORS.primaryMid,
-            fontFamily: 'monospace',
-            '&:hover': {
-              color: COLORS.primaryLight,
-              backgroundColor: 'transparent',
-              textDecoration: 'underline'
-            }
-          }}
-        >
-          {t('movieSidebar.viewStills')}
-        </Button>
-        <BackdropsGallery
-          open={isBackdropsModalOpen}
-          onClose={() => setIsBackdropsModalOpen(false)}
-          backdrops={movie.backdrops}
+        <img src={posterUrl} alt={t('movieSidebar.posterAlt', { title: movie.title })} className="block aspect-2/3 w-full object-cover" />
+      </div>
 
-        />
-      </Box>
-      {/* 2. Póster Controlado */}
-      <Box
-        component="img"
-        src={posterUrl}
-        alt={`Póster de la película ${movie.title}`}
-        sx={{
-          width: '100%',
-          height: 'auto',
-          aspectRatio: '2 / 3',
-          objectFit: 'cover',
-          border: `2px solid ${COLORS.primaryMid}`,
-          display: 'block'
-        }}
+      <Button variant="primary" size="lg" block onClick={() => setIsRecommendationModalOpen(true)}>{`> ${t('movieSidebar.recommendBtn')}`}</Button>
+
+      {logoUrl && <img src={logoUrl} alt={t('movieSidebar.logoAlt', { title: movie.title })} className="mx-auto max-h-22 max-w-4/5 object-contain" />}
+
+      <ImagesGallery
+        open={isPostersModalOpen}
+        onClose={() => setIsPostersModalOpen(false)}
+        title={t('galleryModals.postersTitle')}
+        shape="poster"
+        images={movie.posters}
       />
-
-      <Button
-        disableRipple
-        onClick={() => setIsRecommendationModalOpen(true)}
-        sx={{
-          width: '100%',
-          p: 1.5,
-          mt: 1,
-          fontFamily: 'monospace',
-          fontSize: '1rem',
-          letterSpacing: '1px',
-          border: `2px solid ${COLORS.primaryLight}`,
-          backgroundColor: COLORS.primaryDark,
-          color: COLORS.primaryLight,
-          boxShadow: `4px 4px 0px ${COLORS.accentMid}`,
-          transition: 'all 0.05s linear',
-          justifyContent: 'flex-start',
-          '&:hover': {
-            backgroundColor: 'rgba(203, 211, 214, 0.05)',
-          },
-          '&:active': {
-            transform: 'translate(4px, 4px)',
-            boxShadow: `0px 0px 0px transparent`,
-          }
-        }}
-      >
-        {t('movieSidebar.recommendBtn')}
-      </Button>
-
+      <ImagesGallery
+        open={isBackdropsModalOpen}
+        onClose={() => setIsBackdropsModalOpen(false)}
+        title={t('galleryModals.backdropsTitle')}
+        shape="still"
+        images={movie.backdrops}
+      />
       <RecommendationMovieModal
         open={isRecommendationModalOpen}
         onClose={() => setIsRecommendationModalOpen(false)}
         movie={movie}
       />
-
-      {/* 4. Logo Flotante */}
-      {logoUrl && (
-        <Box sx={{ display: 'flex', justifyContent: 'center', mt: 2 }}>
-          <Box
-            component="img"
-            src={logoUrl}
-            alt={`Logo de ${movie.title}`}
-            sx={{
-              maxWidth: '80%',
-              maxHeight: '90px',
-              objectFit: 'contain',
-              filter: 'drop-shadow(2px 2px 0px rgba(0,0,0,0.5))'
-            }}
-          />
-        </Box>
-      )}
-
-    </Box>
+    </aside>
   );
 }

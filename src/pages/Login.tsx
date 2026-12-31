@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Box, Button, Container, Paper, Typography, Checkbox, Link as MuiLink } from '@mui/material';
-import { RetroInput } from '../components/ui/RetroInput';
-import { COLORS } from '../theme/AppTheme';
+import { AccessCard, Button, Checkbox, TextInput } from '../design';
 
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -11,7 +9,7 @@ import { useMutation } from '@tanstack/react-query';
 import axios from 'axios';
 import { movietequeApi } from '../api/MovietequeApi';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useToast } from '../contexts/ToastContext';
 import { Footer } from '../utils/Footer';
 
@@ -73,7 +71,7 @@ export function Login() {
     },
     onError: (error) => {
       let isSpecificFieldError = false;
-      let generalErrorMessage = 'Error de conexión con el servidor';
+      let generalErrorMessage = t('login.connectionError');
 
       if (axios.isAxiosError(error) && error.response) {
         const backendMessage = error.response.data.message;
@@ -110,8 +108,6 @@ export function Login() {
             generalErrorMessage = backendMessage;
           }
         }
-      } else if (error instanceof Error) {
-        generalErrorMessage = error.message;
       }
 
       if (!isSpecificFieldError) {
@@ -130,145 +126,45 @@ export function Login() {
 
   const isSubmitDisabled = authMutation.isPending || (!isLoginView && !termsAccepted);
 
+  const message = (key?: string) => (key ? (key.includes(' ') ? key : t(key)) : undefined);
+  const busy = authMutation.isPending;
+
   return (
-    <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: COLORS.primaryDark }}>
+    <div className="flex min-h-dvh flex-col">
+      <main className="grid flex-1 place-items-center px-4 py-16 md:py-24">
+        <AccessCard
+          status={isLoginView ? t('login.signInView') : t('login.signUpView')}
+          footer={`> ${isLoginView ? t('login.noAccount') : t('login.hasAccount')}`}
+          onFooter={toggleView}
+          footerDisabled={busy}
+        >
+          <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-5">
+            {!isLoginView && (
+              <TextInput label={t('login.usernameLabel')} {...register('username')} error={message(errors.username?.message)} disabled={busy} />
+            )}
+            <TextInput label={t('login.emailLabel')} type="email" {...register('email')} error={message(errors.email?.message)} disabled={busy} />
+            <TextInput label={t('login.passwordLabel')} type="password" {...register('password')} error={message(errors.password?.message)} disabled={busy} />
 
-      <Box sx={{ flexGrow: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', py: { xs: 8, md: 20 }, px: 2 }}>
-        <Container maxWidth="xs" disableGutters>
-          <Paper
-            elevation={0}
-            sx={{
-              padding: 4, display: 'flex', flexDirection: 'column', gap: 3,
-              backgroundColor: COLORS.primaryDark, borderRadius: 0,
-              border: `2px solid ${COLORS.primaryMid}`, boxShadow: `10px 10px 0px ${COLORS.accentDark}`,
-            }}
-          >
-            {/* LOGO */}
-            <Box
-              component="img"
-              src="/logo.png"
-              alt="Movieteque Logo"
-              sx={{ width: 140, height: 'auto', mx: 'auto', display: 'block', mb: -1 }}
-            />
+            {isLoginView && (
+              <Link to="/forgotPassword" className="link -mt-2 justify-self-end text-data">{t('login.forgotPasswordBtn')}</Link>
+            )}
 
-            <Typography
-              variant="h4" align="center" color={COLORS.primaryLight}
-              sx={{ fontWeight: 900, letterSpacing: '-1.5px', textTransform: 'uppercase', textShadow: `2px 2px 0px ${COLORS.accentMid}` }}
-            >
-              Movieteque
-            </Typography>
+            {!isLoginView && (
+              <Checkbox checked={termsAccepted} onChange={(e) => setTermsAccepted(e.target.checked)} disabled={busy}>
+                {t('login.acceptTermsText')}{' '}
+                <a className="link" href="/about?tab=privacy" target="_blank" rel="noreferrer">{t('login.privacyLink')}</a>{' '}
+                {t('login.and')}{' '}
+                <a className="link" href="/about?tab=terms" target="_blank" rel="noreferrer">{t('login.termsLink')}</a>.
+              </Checkbox>
+            )}
 
-            <Typography variant="body2" align="center" color={COLORS.primaryMid} sx={{ mb: 1, fontFamily: 'monospace' }}>
-              {isLoginView ? t('login.signInView') : t('login.signUpView')}
-            </Typography>
-
-            <Box component="form" onSubmit={handleSubmit(onSubmit)} sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-
-              {!isLoginView && (
-                <RetroInput
-                  label={t('login.usernameLabel')}
-                  {...register('username')}
-                  error={!!errors.username}
-                  helperText={errors.username?.message ? (errors.username.message.includes(' ') ? errors.username.message : t(errors.username.message)) : undefined}
-                  disabled={authMutation.isPending}
-                />
-              )}
-
-              <RetroInput
-                label={t('login.emailLabel')} type="email"
-                {...register('email')}
-                error={!!errors.email}
-                helperText={errors.email?.message ? (errors.email.message.includes(' ') ? errors.email.message : t(errors.email.message)) : undefined}
-                disabled={authMutation.isPending}
-              />
-
-              <RetroInput
-                label={t('login.passwordLabel')} type="password"
-                {...register('password')}
-                error={!!errors.password}
-                helperText={errors.password?.message ? (errors.password.message.includes(' ') ? errors.password.message : t(errors.password.message)) : undefined}
-                disabled={authMutation.isPending}
-              />
-
-              {isLoginView && (
-                <Box sx={{ display: 'flex', justifyContent: 'flex-end', mt: 0.5 }}>
-                  <Button
-                    disableRipple
-                    onClick={() => navigate('/forgotPassword')}
-                    sx={{
-                      color: COLORS.primaryMid, fontFamily: 'monospace', textTransform: 'none',
-                      fontSize: '0.85rem', minWidth: 0, padding: 0,
-                      '&:hover': { backgroundColor: 'transparent', color: COLORS.primaryLight, textDecoration: 'underline' }
-                    }}
-                  >
-                    {t('login.forgotPasswordBtn', '¿Olvidaste tu contraseña?')}
-                  </Button>
-                </Box>
-              )}
-
-              {!isLoginView && (
-                <Box sx={{ display: 'flex', alignItems: 'flex-start', mt: 1, ml: -1 }}>
-                  <Checkbox
-                    checked={termsAccepted}
-                    onChange={(e) => setTermsAccepted(e.target.checked)}
-                    disabled={authMutation.isPending}
-                    sx={{
-                      color: COLORS.primaryMid,
-                      p: 1,
-                      '&.Mui-checked': { color: COLORS.primaryLight },
-                    }}
-                  />
-                  <Typography sx={{ fontFamily: 'monospace', fontSize: '0.75rem', color: COLORS.primaryLight, mt: 1.2, lineHeight: 1.4 }}>
-                    {t('login.acceptTermsText', 'Acepto la')} {' '}
-                    <MuiLink onClick={() => window.open('/about?tab=privacy', '_blank')} sx={{ cursor: 'pointer', color: COLORS.accentMid, textDecoration: 'underline' }}>
-                      {t('login.privacyLink', 'Política de Privacidad')}
-                    </MuiLink>
-                    {' '} {t('login.and', 'y los')} {' '}
-                    <MuiLink onClick={() => window.open('/about?tab=terms', '_blank')} sx={{ cursor: 'pointer', color: COLORS.accentMid, textDecoration: 'underline' }}>
-                      {t('login.termsLink', 'Términos y Condiciones')}
-                    </MuiLink>.
-                  </Typography>
-                </Box>
-              )}
-
-              <Button
-                type="submit" fullWidth disableRipple disabled={isSubmitDisabled}
-                sx={{
-                  mt: 1, py: 1.5,
-                  backgroundColor: isSubmitDisabled ? COLORS.primaryMid : COLORS.primaryLight,
-                  color: COLORS.primaryDark, borderRadius: 0,
-                  border: `2px solid ${isSubmitDisabled ? COLORS.primaryMid : COLORS.primaryLight}`,
-                  boxShadow: isSubmitDisabled ? 'none' : `5px 5px 0px ${COLORS.accentMid}`,
-                  fontWeight: '900', fontFamily: 'monospace', fontSize: '1.2rem', transition: 'all 0.05s linear',
-                  '&:hover': { backgroundColor: isSubmitDisabled ? COLORS.primaryMid : '#ffffff' },
-                  '&:active': {
-                    boxShadow: isSubmitDisabled ? 'none' : `2px 2px 0px ${COLORS.accentMid}`,
-                    transform: isSubmitDisabled ? 'none' : 'translate(3px, 3px)'
-                  },
-                  '&.Mui-disabled': { color: COLORS.primaryDark, border: `2px solid ${COLORS.primaryDark}` }
-                }}
-              >
-                {authMutation.isPending ? t('login.processing') : (isLoginView ? t('login.enterBtn') : t('login.registerBtn'))}
-              </Button>
-            </Box>
-
-            <Button
-              disableRipple onClick={toggleView} disabled={authMutation.isPending}
-              sx={{
-                mt: 1, color: COLORS.primaryLight, fontFamily: 'monospace', textTransform: 'none',
-                borderRadius: 0, justifyContent: 'center',
-                '&:hover': { backgroundColor: 'transparent', color: '#fff', textDecoration: 'underline', textDecorationThickness: '2px' },
-                '&.Mui-disabled': { opacity: 0.5 }
-              }}
-            >
-              {isLoginView ? t('login.noAccount') : t('login.hasAccount')}
+            <Button type="submit" variant="primary" size="lg" block loading={busy} loadingLabel={t('login.processing')} disabled={isSubmitDisabled}>
+              {isLoginView ? t('login.enterBtn') : t('login.registerBtn')}
             </Button>
-
-          </Paper>
-        </Container>
-      </Box>
-
+          </form>
+        </AccessCard>
+      </main>
       <Footer />
-    </Box>
+    </div>
   );
 }

@@ -1,9 +1,6 @@
 import { useNavigate, useParams } from 'react-router-dom';
-import { Box, Typography, Container } from '@mui/material';
-import { COLORS } from '../theme/AppTheme';
-import { useQuery } from '@tanstack/react-query';
-import { movietequeApi } from '../api/MovietequeApi';
-import type { User } from '../interfaces/User';
+import { Columns } from '../components/layout/Columns';
+import { SystemMessage } from '../design';
 import { useUser } from '../hooks/useUser';
 import { useGroup } from '../hooks/useGroup';
 import { GroupInfoSidebar } from '../components/groups/GroupInfoSidebar';
@@ -31,44 +28,15 @@ export function Group() {
     }
   }, [isLoading, group, currentUser, isValidMember, navigate])
 
-  if (isLoading) {
-    return (
-      <Box sx={{ minHeight: '100vh', backgroundColor: COLORS.primaryDark, p: 4, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <Typography color={COLORS.primaryLight} sx={{ fontFamily: 'monospace', fontSize: '2rem' }}>
-          {t('dashboard.inviteModal.processing', 'PROCESANDO...')}
-        </Typography>
-      </Box>
-    );
-  }
+  if (isLoading) return <main className="mx-auto max-w-dialog p-4 md:p-8"><SystemMessage kind="loading">{t('groupSidebar.loading')}</SystemMessage></main>;
   if (!group) return null;
   if (!isValidMember) return null;
 
   return (
-    <Box sx={{
-      backgroundColor: COLORS.primaryDark,
-      display: 'grid',
-      gridTemplateColumns: { xs: '1fr', md: '300px minmax(0, 1fr) 300px', lg: '350px minmax(0, 1fr) 350px' },
-      gap: 3,
-      minHeight: { xs: '100vh', md: 'auto' },
-      height: { xs: 'auto', md: 'calc(100vh - 130px)' },
-      boxSizing: 'border-box',
-      width: '100%',
-      overflowX: 'hidden',
-      overflowY: { xs: 'visible', md: 'hidden' }
-    }}>
-
-      <Box sx={{ height: { xs: 'auto', md: '100%' }, minHeight: 0, minWidth: 0 }}>
-        <GroupInfoSidebar group={group} isAdmin={isAdmin} currentMember={currentMember} />
-      </Box>
-
-      <Box sx={{ height: { xs: 'auto', md: '100%' }, minHeight: 0, minWidth: 0 }}>
-        <RecommendationGroup currentUser={currentUser} group={group} members={group.members} isAdmin={Boolean(isAdmin)} />
-      </Box>
-
-      <Box sx={{ height: { xs: 'auto', md: '100%' }, minHeight: 0, minWidth: 0 }}>
-        <GroupMembersList group={group} members={group.members} isAdmin={Boolean(isAdmin)} />
-      </Box>
-
-    </Box>
+    <Columns
+      side={<GroupInfoSidebar group={group} isAdmin={isAdmin} currentMember={currentMember} />}
+      main={{ id: 'recommendations', label: t('recommendationGroup.title'), content: <RecommendationGroup group={group} members={group.members} /> }}
+      list={{ id: 'members', label: t('groupMembers.title'), content: <GroupMembersList group={group} members={group.members} isAdmin={Boolean(isAdmin)} /> }}
+    />
   );
 }

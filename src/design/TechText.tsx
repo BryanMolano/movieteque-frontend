@@ -1,5 +1,6 @@
 // Componente TechText de React Bits (https://reactbits.dev).
-// Las clases de Tailwind del original se reemplazaron por estilos en línea porque el proyecto no usa Tailwind.
+// Cambios de Movieteque: `edgeColor` (el canto de la M), tamaño y posición tomados del CSS, espaciado sumado a mano
+// (el lienzo de Safari no siempre lo lee) y soltar una letra ya no cuenta como pulsar el enlace donde vive.
 import { useEffect, useRef } from 'react';
 import type { CSSProperties } from 'react';
 
@@ -20,10 +21,15 @@ export interface TechTextProps {
   text?: string;
   fontFamily?: string;
   fontWeight?: number;
+  /** En píxeles. Con 0 usa el tamaño de letra que herede del CSS. */
   fontSize?: number;
   letterSpacing?: number;
   color?: string;
   accentColor?: string;
+  /** Borde bajo cada letra, como el `canto` del CSS. Vacío: sin borde. */
+  edgeColor?: string;
+  /** Letra de las medidas que salen sobre el marco. */
+  labelFont?: string;
   reach?: number;
   softness?: number;
   dashLength?: number;
@@ -43,7 +49,8 @@ export interface TechTextProps {
 
 type Settings = Required<Omit<TechTextProps, 'className' | 'style'>>;
 
-const LABEL_FONT = '10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+/** Alto del canto, en ems. El mismo de la clase `canto`. */
+const EDGE = 0.07;
 const FALLOFF_STEPS = 8;
 const SPRING = 320;
 const DAMPING = 22;
@@ -76,7 +83,7 @@ const noise = (...values: number[]) => {
 
 const signed = (value: number) => (value > 0 ? `+${value}` : value < 0 ? `−${-value}` : '0');
 
-const TechText = ({
+export function TechText({
   text = 'React Bits',
   fontFamily = '',
   fontWeight = 600,
@@ -84,6 +91,8 @@ const TechText = ({
   letterSpacing = -0.05,
   color = '#ffffff',
   accentColor = '#ffffff',
+  edgeColor = '',
+  labelFont = '10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
   reach = 200,
   softness = 0.7,
   dashLength = 4,
@@ -99,7 +108,7 @@ const TechText = ({
   speed = 1,
   className = '',
   style
-}: TechTextProps) => {
+}: TechTextProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const settingsRef = useRef<Settings | null>(null);
@@ -114,6 +123,8 @@ const TechText = ({
       letterSpacing,
       color,
       accentColor,
+      edgeColor,
+      labelFont,
       reach,
       softness,
       dashLength,
@@ -171,17 +182,17 @@ const TechText = ({
 
     const setFont = (target: CanvasRenderingContext2D, s: Settings, size: number) => {
       target.font = fontFor(s, size);
-      if ('letterSpacing' in target) target.letterSpacing = `${s.letterSpacing * size}px`;
       target.textAlign = 'left';
       target.textBaseline = 'alphabetic';
     };
 
     const sprite = (s: Settings, view: Word, glyph: Shape, stroke: boolean): Art => {
-      const pad = Math.ceil(s.strokeWidth * 2 + 4);
-      const left = glyph.box.x1 - pad;
-      const top = glyph.box.y1 - pad;
-      const w = glyph.box.x2 - glyph.box.x1 + pad * 2;
-      const h = glyph.box.y2 - glyph.box.y1 + pad * 2;
+      const edge = s.edgeColor ? view.size * EDGE : 0;
+      const pad = Math.ceil(s.strokeWidth * 2 + 4 + edge);
+      const left = Math.floor(glyph.box.x1 - pad);
+      const top = Math.floor(glyph.box.y1 - pad);
+      const w = glyph.box.x2 + pad - left;
+      const h = glyph.box.y2 + pad - top;
       const image = document.createElement('canvas');
       image.width = Math.max(1, Math.ceil(w * dpr));
       image.height = Math.max(1, Math.ceil(h * dpr));
@@ -189,6 +200,10 @@ const TechText = ({
       if (!c) return { image, left, top };
       c.setTransform(dpr, 0, 0, dpr, -left * dpr, -top * dpr);
       setFont(c, s, view.size);
+      if (edge) {
+        c.fillStyle = s.edgeColor;
+        c.fillText(glyph.char, glyph.x, view.baseline + edge);
+      }
       if (stroke) {
         c.lineJoin = 'round';
         c.lineWidth = s.strokeWidth * 2;
@@ -216,6 +231,7 @@ const TechText = ({
         s.fontSize,
         s.letterSpacing,
         s.color,
+        s.edgeColor,
         s.dashLength,
         s.dashGap,
         s.strokeWidth,
@@ -233,38 +249,39 @@ const TechText = ({
       }
 
       const probe = scratchCtx;
-      setFont(probe, s, s.fontSize);
+      const chars = Array.from(s.text);
+      const wantedSize = s.fontSize || parseFloat(getComputedStyle(container).fontSize);
+      setFont(probe, s, wantedSize);
       let m = probe.measureText(s.text);
       const fit = Math.min(
         1,
-        (width * 0.9) / Math.max(m.actualBoundingBoxLeft + m.actualBoundingBoxRight, 1),
+        (width * 0.9) / Math.max(m.width + s.letterSpacing * wantedSize * chars.length, 1),
         (height * 0.66) / Math.max(m.actualBoundingBoxAscent + m.actualBoundingBoxDescent, 1)
       );
-      const size = s.fontSize * fit;
+      const size = wantedSize * fit;
+      const gap = s.letterSpacing * size;
       setFont(probe, s, size);
       m = probe.measureText(s.text);
-      const inkWidth = m.actualBoundingBoxLeft + m.actualBoundingBoxRight;
-      const inkHeight = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent;
-      const x = (width - inkWidth) / 2 + m.actualBoundingBoxLeft;
-      const baseline = (height - inkHeight) / 2 + m.actualBoundingBoxAscent;
+      // Las mismas cuentas del CSS: la palabra del lienzo cae exactamente sobre la palabra escrita.
+      const x = (width - m.width - gap * chars.length) / 2;
+      const baseline = (height + m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2;
       const next = {
         size,
         baseline,
         left: x - m.actualBoundingBoxLeft,
-        right: x + m.actualBoundingBoxRight,
+        right: x + m.actualBoundingBoxRight + gap * (chars.length - 1),
         top: baseline - m.actualBoundingBoxAscent,
         bottom: baseline + m.actualBoundingBoxDescent
       };
       word = next;
 
-      const chars = Array.from(s.text);
       const previous = glyphs;
       glyphs = [];
       let prefix = '';
       chars.forEach((char, i) => {
         prefix += char;
         const own = probe.measureText(char);
-        const gx = x + probe.measureText(prefix).width - own.width;
+        const gx = x + probe.measureText(prefix).width - own.width + gap * i;
         if (!char.trim()) return;
         const base = {
           char,
@@ -495,7 +512,7 @@ const TechText = ({
       }
 
       if (!s.labels) return;
-      ctx.font = LABEL_FONT;
+      ctx.font = s.labelFont;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'bottom';
       ctx.fillStyle = rgba(s.accentColor, 0.62 * a);
@@ -503,7 +520,7 @@ const TechText = ({
         moved > 1
           ? `${signed(Math.round(glyph.offset.x))}, ${signed(Math.round(-glyph.offset.y))}`
           : `${glyph.char}  ${Math.round(glyph.box.x2 - glyph.box.x1)} × ${Math.round(glyph.box.y2 - glyph.box.y1)}`;
-      ctx.fillText(label, Math.round(frame.x1), Math.round(frame.y1) - 7);
+      ctx.fillText(label, Math.round(frame.x1), Math.round(frame.y1) - 5);
     };
 
     const tick = (now: number) => {
@@ -671,8 +688,17 @@ const TechText = ({
       }
       wake();
     };
+    const swallow = (e: MouseEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+    };
     const onUp = (e: PointerEvent) => {
       if (dragging >= 0) {
+        const { offset } = glyphs[dragging];
+        if (Math.hypot(offset.x, offset.y) > 4) {
+          container.addEventListener('click', swallow, { capture: true, once: true });
+          setTimeout(() => container.removeEventListener('click', swallow, { capture: true }), 50);
+        }
         dragging = -1;
         container.releasePointerCapture?.(e.pointerId);
         const rect = container.getBoundingClientRect();
@@ -726,6 +752,4 @@ const TechText = ({
       <canvas ref={canvasRef} style={{ display: 'block', width: '100%', height: '100%' }} />
     </div>
   );
-};
-
-export default TechText;
+}

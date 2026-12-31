@@ -1,12 +1,11 @@
-import { Box, Typography, Button, Tooltip } from '@mui/material';
 import { useTranslation } from 'react-i18next';
-import { COLORS } from '../../theme/AppTheme';
 import type { Member } from '../../interfaces/Member';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { movietequeApi } from '../../api/MovietequeApi';
 import type { Group } from '../../interfaces/Group';
 import axios from 'axios';
 import { useState } from 'react';
+import { ActionList, Panel, PersonRow, RowAction, RowList, SystemMessage } from '../../design';
 import { useToast } from '../../contexts/ToastContext';
 import { useNavigate } from 'react-router-dom';
 import { BansModal } from './BansModal';
@@ -43,81 +42,59 @@ export function GroupMembersList({ members, isAdmin, group }: GroupMembersListPr
       const response = await movietequeApi.post(`/group/${groupId}/changeMemberRole`, { id: memberId, role: role })
       return response.data;
     },
-    onSuccess: (data, variables) => {
+    onSuccess: (_data, variables) => {
       const { groupId } = variables;
       queryClient.invalidateQueries({ queryKey: ['user-groups'] });
       queryClient.invalidateQueries({ queryKey: ['group', groupId] });
 
-      showToast(t('groupMembers.roleUpdated', '[OK] ROL_ACTUALIZADO'), 'success')
+      showToast(t('groupMembers.roleUpdated'), 'success')
     },
     onError: (error) => {
-      let serverMessage = t('groupMembers.systemError', 'ERROR_DE_SISTEMA');
+      let serverMessage = t('common.systemError');
       if (axios.isAxiosError(error)) {
         serverMessage = error.response?.data?.message || serverMessage;
         if (Array.isArray(serverMessage)) serverMessage = serverMessage[0];
       }
 
-      showToast(`[ ERROR ] ${serverMessage}`, 'error');
+      showToast(serverMessage, 'error');
     }
   })
 
   return (
-    <Box
-      sx={{
-        display: 'flex',
-        flexDirection: 'column',
-        height: '100%',
-        minWidth: 0,
-        border: `2px solid ${COLORS.primaryMid}`,
-        backgroundColor: COLORS.primaryDark,
-        p: 2,
-        gap: 2,
-        overflowY: 'auto',
-        '&::-webkit-scrollbar': { width: '6px' },
-        '&::-webkit-scrollbar-track': { backgroundColor: 'transparent' },
-        '&::-webkit-scrollbar-thumb': { backgroundColor: COLORS.primaryMid, borderRadius: 0 },
-      }}
-    >
-      {/* TÍTULO */}
-      <Typography
-        sx={{
-          fontFamily: 'sans-serif',
-          fontWeight: 900,
-          fontSize: '1.2rem',
-          letterSpacing: '-1px',
-          color: COLORS.primaryLight,
-          borderBottom: `2px solid ${COLORS.primaryMid}`,
-          pb: 1,
-          mb: 1
-        }}
-      >
-        {t('groupMembers.title')}
-      </Typography>
+    <>
+      <Panel as="aside" title={t('groupMembers.title')} cut="right" scroll flush>
+        {isAdmin && <ActionList flush actions={[{ id: 'bans', label: t('groupMembers.manageBans'), onSelect: () => setIsModalOpen(true) }]} />}
+        {sortedMembers.length === 0 && <SystemMessage inline className="px-4">{t('groupMembers.empty')}</SystemMessage>}
 
-      {isAdmin && (
-        <Tooltip title={t('groupMembers.manageBans', 'Administrar Baneados')} placement="top" disableInteractive>
-          <Button
-            disableRipple
-            onClick={() => setIsModalOpen(true)}
-            sx={{
-              ...squareBtnStyle,
-              minWidth: '28px',
-              height: '28px',
-              fontSize: '0.9rem',
-              borderColor: COLORS.primaryMid,
-              color: COLORS.primaryMid,
-              boxShadow: `2px 2px 0px ${COLORS.accentDark}`,
-              '&:hover': {
-                borderColor: '#ff5555',
-                color: '#ff5555',
-                backgroundColor: 'transparent'
-              }
-            }}
-          >
-            X
-          </Button>
-        </Tooltip>
-      )}
+        <RowList flush>
+          {sortedMembers.map((member) => {
+
+            if (member.isBanned) return null;
+            if (member.role === 'Invited') return null;
+
+            const isMemberAdmin = member.role.toLowerCase() === 'admin';
+            const changeRole = (role: 'Admin' | 'User') => changeMemberRole.mutate({ groupId: group.id, memberId: member.id, role });
+
+            return (
+              <PersonRow
+                key={member.id}
+                name={member.nickname || member.user?.username || t('bansModal.anonymous')}
+                handle={member.nickname && member.user?.username ? `[${member.user.username}]` : undefined}
+                avatarSrc={member.user?.imgUrl}
+                strong={isMemberAdmin}
+              >
+                <RowAction label={t('groupMembers.viewProfile')} onSelect={() => navigate(`/userProfile/${member.user.id}`)}>&gt;</RowAction>
+                {isAdmin && (
+                  <>
+                    <RowAction label={t('groupMembers.makeAdmin')} pressed={isMemberAdmin} disabled={isMemberAdmin} onSelect={() => changeRole('Admin')}>{t('groupMembers.adminBtn')}</RowAction>
+                    <RowAction label={t('groupMembers.makeUser')} pressed={!isMemberAdmin} disabled={!isMemberAdmin} onSelect={() => changeRole('User')}>{t('groupMembers.userBtn')}</RowAction>
+                  </>
+                )}
+              </PersonRow>
+            );
+          })}
+        </RowList>
+      </Panel>
 
       <BansModal
         open={isModalOpen}
@@ -125,177 +102,6 @@ export function GroupMembersList({ members, isAdmin, group }: GroupMembersListPr
         sortedMembers={sortedMembers}
         group={group}
       />
-
-      {/* LISTA DE MIEMBROS */}
-      {sortedMembers.length === 0 && (
-        <Typography sx={{ fontFamily: 'monospace', color: COLORS.primaryMid }}>
-          {t('groupMembers.empty')}
-        </Typography>
-      )}
-
-      {sortedMembers.map((member) => {
-
-        if (member.isBanned) return null;
-        if (member.role === 'Invited') return null;
-
-        const isMemberAdmin = member.role.toLowerCase() === 'admin';
-
-        return (
-          <Box
-            key={member.id}
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              p: 1.5,
-              minWidth: 0,
-              border: `2px solid ${COLORS.primaryMid}`,
-              backgroundColor: isMemberAdmin ? 'rgba(97, 123, 133, 0.1)' : 'transparent',
-              transition: 'border-color 0.1s linear',
-              '&:hover': {
-                borderColor: COLORS.primaryLight
-              }
-            }}
-          >
-            <Box sx={{ display: 'flex', alignItems: 'center', overflow: 'hidden', flexGrow: 1, mr: { xs: 1, sm: 2 }, minWidth: 0 }}>
-
-              <Box
-                sx={{
-                  width: 36,
-                  height: 36,
-                  flexShrink: 0,
-                  border: `2px solid ${COLORS.primaryMid}`,
-                  backgroundImage: `url(${member.user?.imgUrl || '/assets/placeholder-avatar.png'})`,
-                  backgroundSize: 'cover',
-                  backgroundPosition: 'center',
-                  mr: 2
-                }}
-              />
-
-              {/* Lógica de nombres */}
-              <Box sx={{ display: 'flex', flexDirection: 'column', overflow: 'hidden', minWidth: 0 }}>
-                <Typography
-                  noWrap
-                  sx={{
-                    fontFamily: 'monospace',
-                    color: COLORS.primaryLight,
-                    fontWeight: isMemberAdmin ? 900 : 'normal',
-                    fontSize: '1.1rem'
-                  }}
-                >
-                  {member.nickname || member.user?.username || 'ANONYMOUS'}
-                </Typography>
-
-                {member.nickname && member.user?.username && (
-                  <Typography
-                    noWrap
-                    sx={{
-                      fontFamily: 'monospace',
-                      color: isMemberAdmin ? COLORS.primaryLight : COLORS.primaryMid,
-                      fontSize: '0.8rem'
-                    }}
-                  >
-                    [{member.user.username}]
-                  </Typography>
-                )}
-              </Box>
-            </Box>
-
-            {/* BOTONES DE ACCIÓN */}
-            <Box sx={{ display: 'flex', gap: { xs: 0.5, sm: 1 }, flexShrink: 0 }}>
-
-              <Tooltip title={t('groupMembers.viewProfile', 'Ver Perfil')} placement="top" disableInteractive>
-                <Button
-                  disableRipple
-                  sx={{
-                    ...squareBtnStyle,
-                    borderColor: COLORS.primaryMid,
-                    color: COLORS.primaryMid,
-                    '&:hover': { borderColor: COLORS.primaryLight, color: COLORS.primaryLight }
-                  }}
-                  onClick={() => navigate(`/userProfile/${member.user.id}`)}
-                >
-                  {`>`}
-                </Button>
-              </Tooltip>
-
-              {/* Botones de Rol */}
-              {isAdmin && (
-                <>
-                  <Tooltip title={t('groupMembers.makeAdmin', 'Hacer Admin')} placement="top" disableInteractive>
-                    <span>
-                      <Button
-                        disableRipple
-                        disabled={isMemberAdmin}
-                        sx={squareBtnStyle}
-                        onClick={
-                          () => changeMemberRole.mutate({
-                            groupId: group.id,
-                            memberId: member.id,
-                            role: 'Admin'
-                          })
-                        }
-                      >
-                        {t('groupMembers.adminBtn')}
-                      </Button>
-                    </span>
-                  </Tooltip>
-
-                  <Tooltip title={t('groupMembers.makeUser', 'Hacer Usuario')} placement="top" disableInteractive>
-                    <span>
-                      <Button
-                        disableRipple
-                        disabled={!isMemberAdmin}
-                        sx={squareBtnStyle}
-                        onClick={
-                          () => changeMemberRole.mutate({
-                            groupId: group.id,
-                            memberId: member.id,
-                            role: 'User'
-                          })
-                        }
-                      >
-                        {t('groupMembers.userBtn')}
-                      </Button>
-                    </span>
-                  </Tooltip>
-                </>
-              )}
-            </Box>
-          </Box>
-        );
-      })}
-
-    </Box>
+    </>
   );
 }
-
-const squareBtnStyle = {
-  minWidth: '32px',
-  height: '32px',
-  padding: 0,
-  borderRadius: 0,
-  fontFamily: 'monospace',
-  fontWeight: 900,
-  fontSize: '1rem',
-  transition: 'all 0.05s linear',
-  border: `2px solid ${COLORS.primaryLight}`,
-  backgroundColor: COLORS.primaryDark,
-  color: COLORS.primaryLight,
-  boxShadow: `2px 2px 0px ${COLORS.accentMid}`,
-  '&:hover': {
-    backgroundColor: COLORS.primaryDark,
-    filter: 'brightness(1.2)',
-  },
-  '&:active': {
-    transform: 'translate(2px, 2px)',
-    boxShadow: `0px 0px 0px transparent`,
-  },
-  '&.Mui-disabled': {
-    backgroundColor: COLORS.primaryMid,
-    color: COLORS.primaryDark,
-    borderColor: COLORS.primaryMid,
-    boxShadow: 'none',
-    transform: 'translate(2px, 2px)',
-  }
-};

@@ -1,18 +1,15 @@
-import { Box, Typography, TextField, Button, InputAdornment } from '@mui/material';
-import { COLORS } from '../theme/AppTheme';
 import { useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import { useSearchMovie } from '../hooks/useSearchMovie';
-import type { MovieBasic } from '../interfaces/MovieBasic';
 import { useTranslation } from 'react-i18next';
-import { SearchHeader } from '../components/ui/SearchHeader';
+import { MovieRow, SearchHeader } from '../design';
 
 export function Movies() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchBar, setSearchBar] = useState('');
   const [textToSearch, setTextToSearch] = useState('');
-  const { data: movies, isLoading, isError } = useSearchMovie(textToSearch);
+  const { data: movies, isLoading } = useSearchMovie(textToSearch);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -25,131 +22,29 @@ export function Movies() {
   }, [searchBar]);
 
   return (
-    <Box sx={{ minHeight: '100vh', backgroundColor: COLORS.primaryDark, p: { xs: 2, md: 4 }, display: 'flex', justifyContent: 'center', position: 'relative', zIndex: 0 }}>
-      <Box sx={{ width: '100%', maxWidth: '700px', display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-
+    <div className="relative isolate min-h-(--below-bar)">
+      <main className="mx-auto grid max-w-search grid-cols-[minmax(0,1fr)] content-start gap-6 px-4 pt-12 pb-12 md:pt-14">
         <SearchHeader
           title={t('movies.title')}
-          loading={isLoading && t('movies.scanning')}
-          count={`${t('movies.matches')} [ ${movies?.length || 0} ]`}
-        >
-          <TextField
-            fullWidth
-            placeholder={t('movies.placeholder')}
-            value={searchBar}
-            onChange={(e) => setSearchBar(e.target.value)} // <-- Conectado al estado
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <Typography sx={{ color: COLORS.primaryMid, fontFamily: 'monospace', fontWeight: 'bold' }}>{'>'}</Typography>
-                </InputAdornment>
-              ),
-            }}
-            sx={inputTerminalSx}
+          value={searchBar}
+          onChange={setSearchBar}
+          placeholder={t('movies.placeholder')}
+          status={isLoading ? t('movies.scanning') : `${movies?.length ?? 0} ${t('movies.matches')}`}
+          loading={isLoading}
+        />
+        {movies?.map((movie) => (
+          <MovieRow
+            key={movie.id}
+            title={movie.title}
+            originalTitle={movie.original_title}
+            year={movie.release_date ? movie.release_date.substring(0, 4) : '????'}
+            posterSrc={movie.poster_path && `https://image.tmdb.org/t/p/w342${movie.poster_path}`}
+            labels={{ aka: 'AKA', year: t('movies.year') }}
+            href={`/movie/${movie.id}`}
+            onSelect={() => navigate(`/movie/${movie.id}`)}
           />
-        </SearchHeader>
-
-        {/* CONTENEDOR DE RESULTADOS */}
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-
-          {/* LISTA DE PELÍCULAS */}
-          {movies?.map((movie: MovieBasic) => (
-            <Box
-              key={movie.id}
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                p: 2,
-                border: `2px solid ${COLORS.primaryMid}`,
-                backgroundColor: COLORS.primaryDark,
-                transition: 'all 0.1s linear',
-                '&:hover': {
-                  borderColor: COLORS.primaryLight,
-                  backgroundColor: '#15313B'
-                }
-              }}
-            >
-              <Box sx={{ display: 'flex', alignItems: 'center', overflow: 'hidden', flexGrow: 1, mr: 2 }}>
-
-                <Box
-                  sx={{
-                    width: 90,
-                    height: 135,
-                    flexShrink: 0,
-                    border: `2px solid ${COLORS.primaryMid}`,
-                    backgroundImage: movie.poster_path
-                      ? `url('https://image.tmdb.org/t/p/w342${movie.poster_path}')`
-                      : `url('/assets/placeholder-movie.png')`,
-                    backgroundSize: 'cover',
-                    backgroundPosition: 'center',
-                    mr: 3
-                  }}
-                />
-
-                <Box sx={{ display: 'flex', flexDirection: 'column', overflow: 'hidden', gap: 0.5 }}>
-                  <Typography noWrap sx={{ fontFamily: 'sans-serif', color: COLORS.primaryLight, fontSize: '1.4rem', fontWeight: 900, letterSpacing: '-0.5px' }}>
-                    {movie.title}
-                  </Typography>
-
-                  {movie.original_title !== movie.title && (
-                    <Typography noWrap sx={{ fontFamily: 'monospace', color: COLORS.primaryMid, fontSize: '0.85rem', fontStyle: 'italic' }}>
-                      AKA: {movie.original_title}
-                    </Typography>
-                  )}
-
-                  <Typography sx={{ fontFamily: 'monospace', color: COLORS.primaryMid, fontSize: '1rem', mt: 0.5 }}>
-                    {t('movies.year')}: [{movie.release_date ? movie.release_date.substring(0, 4) : '????'}]
-                  </Typography>
-                </Box>
-              </Box>
-
-              <Button
-                disableRipple
-                onClick={() => navigate(`/movie/${movie.id}`)}
-                sx={{
-                  minWidth: 'auto',
-                  width: 44,
-                  height: 44,
-                  p: 0,
-                  borderRadius: 0,
-                  fontFamily: 'monospace',
-                  fontWeight: 900,
-                  fontSize: '1.5rem',
-                  border: `2px solid ${COLORS.primaryMid}`,
-                  color: COLORS.primaryLight,
-                  boxShadow: `3px 3px 0px ${COLORS.primaryMid}`,
-                  transition: 'all 0.05s linear',
-                  '&:hover': {
-                    borderColor: COLORS.primaryLight,
-                    backgroundColor: COLORS.primaryLight,
-                    color: COLORS.primaryDark,
-                    boxShadow: `3px 3px 0px transparent`,
-                    transform: 'translate(1px, 1px)'
-                  },
-                  '&:active': {
-                    transform: 'translate(3px, 3px)',
-                    boxShadow: `0px 0px 0px transparent`,
-                  }
-                }}
-              >
-                {'>'}
-              </Button>
-            </Box>
-          ))}
-        </Box>
-      </Box>
-    </Box>
+        ))}
+      </main>
+    </div>
   );
 }
-
-const inputTerminalSx = {
-  '& .MuiOutlinedInput-root': {
-    backgroundColor: 'rgba(0,0,0,0.2)',
-    fontFamily: 'monospace',
-    color: COLORS.primaryLight,
-    fontSize: '1.2rem',
-    '& fieldset': { border: `2px solid ${COLORS.primaryMid}`, borderRadius: 0 },
-    '&:hover fieldset, &.Mui-focused fieldset': { borderColor: COLORS.primaryLight },
-  },
-};

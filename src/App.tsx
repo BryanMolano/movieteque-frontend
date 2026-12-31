@@ -2,7 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { Login } from './pages/Login';
 import { Dashboard } from './pages/Dashboard';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
-import { MainLayout } from './components/layout/MainLayout'; // Importa el Layout
+import { MainLayout } from './components/layout/MainLayout';
 import { Group } from './pages/Group';
 import { ToastProvider } from './contexts/ToastContext';
 import { UserProfile } from './pages/UserProfile';
@@ -24,13 +24,12 @@ export default function App() {
           <Route element={<ProtectedRoute />}>
             <Route element={<MainLayout />}>
               <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/users" element={<Users />} />
+              <Route path="/recommendation/:id" element={<Recommendation />} />
               <Route path="/groups/:id" element={<Group />} />
               <Route path="/userProfile/:id" element={<UserProfile />} />
-              <Route path="/users" element={<Users />} />
               <Route path="/movies" element={<Movies />} />
               <Route path="/movie/:id" element={<MovieDetails />} />
-              <Route path="/recommendation/:id" element={<Recommendation />} />
-
             </Route>
           </Route>
 

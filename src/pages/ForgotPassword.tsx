@@ -1,7 +1,5 @@
 import { useState } from 'react';
-import { Box, Button, Container, Paper, Typography } from '@mui/material';
-import { RetroInput } from '../components/ui/RetroInput';
-import { COLORS } from '../theme/AppTheme';
+import { AccessCard, Button, TextInput } from '../design';
 import { useNavigate } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import axios from 'axios';
@@ -38,7 +36,7 @@ export function ForgotPassword() {
     },
     onSuccess: () => {
       setStep(2);
-      showToast(t('forgotPassword.codeSent', '[OK] CÓDIGO ENVIADO AL CORREO'), 'success');
+      showToast(t('forgotPassword.codeSent'), 'success');
     },
     onError: (error) => {
       let isSpecificFieldError = false;
@@ -59,11 +57,11 @@ export function ForgotPassword() {
           }
 
           if (!isSpecificFieldError) {
-            showToast(`${t('editUserProfile.serverError', '[ERROR DEL SERVIDOR]')} ${backendMessage}`, 'error');
+            showToast(backendMessage, 'error');
           }
         }
       } else {
-        showToast(t('editUserProfile.serverError', '[ERROR DEL SERVIDOR]'), 'error');
+        showToast(t('common.systemError'), 'error');
       }
       setFormErrorEmail(newErrors);
     }
@@ -79,7 +77,7 @@ export function ForgotPassword() {
       return response.data;
     },
     onSuccess: () => {
-      showToast(t('forgotPassword.success', '[OK] CONTRASEÑA ACTUALIZADA. INICIA SESIÓN.'), 'success');
+      showToast(t('forgotPassword.success'), 'success');
       navigate('/login');
     },
     onError: (error) => {
@@ -105,11 +103,11 @@ export function ForgotPassword() {
           }
 
           if (!isSpecificFieldError) {
-            showToast(`${t('editUserProfile.serverError', '[ERROR DEL SERVIDOR]')} ${backendMessage}`, 'error');
+            showToast(backendMessage, 'error');
           }
         }
       } else {
-        showToast(t('editUserProfile.serverError', '[ERROR DEL SERVIDOR]'), 'error');
+        showToast(t('common.systemError'), 'error');
       }
       setFormErrors(newErrors);
     }
@@ -118,7 +116,7 @@ export function ForgotPassword() {
   const handleStep1Submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!savedEmail.trim()) {
-      setFormErrorEmail({ email: t('validation.emailRequired', 'El correo es requerido') });
+      setFormErrorEmail({ email: t('validation.emailRequired') });
       return;
     }
     sendToken.mutate();
@@ -128,139 +126,76 @@ export function ForgotPassword() {
     e.preventDefault();
     if (!resetToken.trim() || !newPassword.trim()) {
       setFormErrors({
-        resetToken: !resetToken.trim() ? t('validation.required', 'Requerido') : undefined,
-        newPassword: !newPassword.trim() ? t('validation.required', 'Requerido') : undefined,
+        resetToken: !resetToken.trim() ? t('validation.required') : undefined,
+        newPassword: !newPassword.trim() ? t('validation.required') : undefined,
       });
       return;
     }
     resetPassword.mutate();
   };
 
+  const busy = sendToken.isPending || resetPassword.isPending;
+
   return (
-    <Box sx={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', backgroundColor: COLORS.primaryDark }}>
-
-      <Box sx={{ flexGrow: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', py: { xs: 8, md: 20 }, px: 2 }}>
-        <Container maxWidth="xs" disableGutters>
-          <Paper
-            elevation={0}
-            sx={{
-              padding: 4, display: 'flex', flexDirection: 'column', gap: 3,
-              backgroundColor: COLORS.primaryDark, borderRadius: 0,
-              border: `2px solid ${COLORS.primaryMid}`, boxShadow: `10px 10px 0px ${COLORS.accentDark}`,
-            }}
-          >
-            <Box
-              component="img"
-              src="/logo.png"
-              alt="Movieteque Logo"
-              sx={{ width: 140, height: 'auto', mx: 'auto', display: 'block', mb: -1 }}
-            />
-
-            <Typography variant="h5" align="center" color={COLORS.primaryLight} sx={{ fontWeight: 900, fontFamily: 'monospace' }}>
-              {step === 1 ? t('forgotPassword.titleStep1', 'RECUPERAR ACCESO') : t('forgotPassword.titleStep2', 'NUEVA CONTRASEÑA')}
-            </Typography>
-
-            <Typography variant="body2" align="center" color={COLORS.primaryMid} sx={{ mb: 1, minHeight: '40px' }}>
-              {step === 1
-                ? t('forgotPassword.descStep1', 'Ingresa tu correo para recibir un código de recuperación.')
-                : t('forgotPassword.descStep2', { email: savedEmail })}
-            </Typography>
-
-            {step === 1 ? (
-              <Box component="form" onSubmit={handleStep1Submit} sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <RetroInput
-                  label={t('forgotPassword.emailLabel', 'Correo electrónico')}
-                  type="email"
-                  value={savedEmail}
-                  onChange={(e) => {
-                    setSavedEmail(e.target.value);
-                    if (formErrorEmail.email) setFormErrorEmail({});
-                  }}
-                  error={!!formErrorEmail.email}
-                  helperText={formErrorEmail.email}
-                  disabled={sendToken.isPending}
-                />
-                <Button
-                  type="submit"
-                  disabled={sendToken.isPending}
-                  sx={{ ...mechanicalBtnSx, bgcolor: COLORS.primaryLight, color: COLORS.primaryDark, mt: 1 }}
-                >
-                  {sendToken.isPending ? t('forgotPassword.sendingBtn', 'ENVIANDO...') : t('forgotPassword.sendBtn', 'ENVIAR CÓDIGO')}
-                </Button>
-              </Box>
-            ) : (
-              <Box component="form" onSubmit={handleStep2Submit} sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                <RetroInput
-                  label={t('forgotPassword.tokenLabel', 'Código de recuperación (6 dígitos)')}
-                  type="text"
-                  value={resetToken}
-                  onChange={(e) => {
-                    setResetToken(e.target.value);
-                    if (formErrors.resetToken) setFormErrors({ ...formErrors, resetToken: undefined });
-                  }}
-                  error={!!formErrors.resetToken}
-                  helperText={formErrors.resetToken}
-                  disabled={resetPassword.isPending}
-                />
-                <RetroInput
-                  label={t('forgotPassword.newPasswordLabel', 'Nueva contraseña')}
-                  type="password"
-                  value={newPassword}
-                  onChange={(e) => {
-                    setNewPassword(e.target.value);
-                    if (formErrors.newPassword) setFormErrors({ ...formErrors, newPassword: undefined });
-                  }}
-                  error={!!formErrors.newPassword}
-                  helperText={formErrors.newPassword}
-                  disabled={resetPassword.isPending}
-                />
-                <Button
-                  type="submit"
-                  disabled={resetPassword.isPending}
-                  sx={{ ...mechanicalBtnSx, bgcolor: COLORS.primaryLight, color: COLORS.primaryDark, mt: 1 }}
-                >
-                  {resetPassword.isPending ? t('forgotPassword.savingBtn', 'GUARDANDO...') : t('forgotPassword.executeBtn', 'CAMBIAR CONTRASEÑA')}
-                </Button>
-              </Box>
-            )}
-
-            <Button
-              disableRipple
-              onClick={() => navigate('/login')}
-              disabled={sendToken.isPending || resetPassword.isPending}
-              sx={{
-                mt: 1, color: COLORS.primaryMid, fontFamily: 'monospace', textTransform: 'none',
-                '&:hover': { backgroundColor: 'transparent', color: COLORS.primaryLight, textDecoration: 'underline' }
-              }}
-            >
-              {t('forgotPassword.backToLogin', 'Volver al inicio de sesión')}
-            </Button>
-
-          </Paper>
-        </Container>
-      </Box>
-
+    <div className="flex min-h-dvh flex-col">
+      <main className="grid flex-1 place-items-center px-4 py-16 md:py-24">
+        <AccessCard
+          status={step === 1 ? t('forgotPassword.titleStep1') : t('forgotPassword.titleStep2')}
+          description={step === 1 ? t('forgotPassword.descStep1') : t('forgotPassword.descStep2', { email: savedEmail })}
+          footer={`< ${t('forgotPassword.backToLogin')}`}
+          onFooter={() => navigate('/login')}
+          footerDisabled={busy}
+        >
+          {step === 1 ? (
+            <form onSubmit={handleStep1Submit} className="grid gap-5">
+              <TextInput
+                label={t('forgotPassword.emailLabel')}
+                type="email"
+                value={savedEmail}
+                onChange={(e) => {
+                  setSavedEmail(e.target.value);
+                  if (formErrorEmail.email) setFormErrorEmail({});
+                }}
+                error={formErrorEmail.email}
+                disabled={busy}
+              />
+              <Button type="submit" variant="primary" size="lg" block loading={busy} loadingLabel={t('forgotPassword.sendingBtn')}>
+                {t('forgotPassword.sendBtn')}
+              </Button>
+            </form>
+          ) : (
+            <form onSubmit={handleStep2Submit} className="grid gap-5">
+              <TextInput
+                label={t('forgotPassword.tokenLabel')}
+                autoComplete="one-time-code"
+                value={resetToken}
+                onChange={(e) => {
+                  setResetToken(e.target.value);
+                  if (formErrors.resetToken) setFormErrors({ ...formErrors, resetToken: undefined });
+                }}
+                error={formErrors.resetToken}
+                disabled={busy}
+              />
+              <TextInput
+                label={t('forgotPassword.newPasswordLabel')}
+                type="password"
+                autoComplete="new-password"
+                value={newPassword}
+                onChange={(e) => {
+                  setNewPassword(e.target.value);
+                  if (formErrors.newPassword) setFormErrors({ ...formErrors, newPassword: undefined });
+                }}
+                error={formErrors.newPassword}
+                disabled={busy}
+              />
+              <Button type="submit" variant="primary" size="lg" block loading={busy} loadingLabel={t('forgotPassword.savingBtn')}>
+                {t('forgotPassword.executeBtn')}
+              </Button>
+            </form>
+          )}
+        </AccessCard>
+      </main>
       <Footer />
-    </Box>
+    </div>
   );
 }
-
-const mechanicalBtnSx = {
-  py: 1.5,
-  border: `2px solid ${COLORS.primaryMid}`,
-  boxShadow: `4px 4px 0px ${COLORS.accentMid}`,
-  fontWeight: 900,
-  fontFamily: 'monospace',
-  fontSize: '1rem',
-  transition: 'all 0.05s linear',
-  '&:hover': { bgcolor: '#ffffff', color: COLORS.primaryDark },
-  '&:active': {
-    transform: 'translate(3px, 3px)',
-    boxShadow: `1px 1px 0px ${COLORS.accentMid}`,
-  },
-  '&.Mui-disabled': {
-    color: COLORS.primaryDark,
-    border: `2px solid ${COLORS.primaryDark}`,
-    boxShadow: 'none'
-  }
-};

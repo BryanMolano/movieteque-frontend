@@ -4,7 +4,6 @@
 //  - Se detiene cuando no se ve y queda quieto si el sistema pide menos movimiento.
 //  - Si aun así el equipo no da abasto, baja la resolución y, como último recurso, congela el fondo.
 import { useEffect, useRef, type CSSProperties } from 'react';
-import { Box } from '@mui/material';
 
 const MAX_PIXELS = 2_200_000;
 const CLICK_SECONDS = 3;
@@ -390,7 +389,7 @@ export function BackgroundCanvas({ create, pixel = 0, maxDpr = 1.5, maxFps = 30,
 
   return (
     // 100vh y no inset: 0, para que en celular no se redimensione cada vez que se esconde la barra del navegador
-    <Box aria-hidden sx={{ position: 'fixed', top: 0, left: 0, width: '100%', height: '100vh', zIndex: -1, pointerEvents: 'none' }} style={style}>
+    <div aria-hidden="true" className="pointer-events-none fixed top-0 left-0 -z-1 h-screen w-full" style={style}>
       <canvas
         ref={canvasRef}
         style={{
@@ -399,6 +398,6 @@ export function BackgroundCanvas({ create, pixel = 0, maxDpr = 1.5, maxFps = 30,
           imageRendering: pixel ? 'pixelated' : undefined
         }}
       />
-    </Box>
+    </div>
   );
 }
