@@ -79,7 +79,7 @@
     "deleteError": "No se pudo eliminar el grupo. Inténtalo de nuevo.",
     "exitGroup": "Salir del grupo",
     "exitModalTitle": "¿Salir del grupo?",
-    "exitModalBody": "Si sales del grupo, tus recomendaciones e interacciones se borrarán, pero tus mensajes seguirán vigentes.",
+    "exitModalBody": "Tus recomendaciones, interacciones y mensajes se quedarán en el grupo, con tu nombre de usuario. Si no quieres dejar alguna interacción, elimínala antes de salir.",
     "confirmExit": "Salir",
     "exitSuccess": "Saliste del grupo"
   },
@@ -401,6 +401,7 @@
       "p2": "La foto de perfil es opcional. Las imágenes de usuario y de grupos se almacenan en un bucket de AWS S3 de acceso público; ten en cuenta que cualquier persona con el enlace podría verlas.",
       "h2": "2. Mensajes y Chats (Advertencia de Seguridad)",
       "p3": "El texto escrito por los usuarios (mensajes en tiempo real, interacciones y descripciones de perfil) se guarda en la base de datos en texto plano (sin encriptar). Se recomienda encarecidamente no compartir información personal sensible (contraseñas, tarjetas, direcciones) en estos medios.",
+      "p4": "Si sales de un grupo, tus recomendaciones, interacciones y mensajes se quedan en él, con tu nombre de usuario. Si no quieres dejar alguna interacción, elimínala antes de salir.",
       "h3": "3. Sesiones y Servicios de Terceros",
       "li1": "Sesiones: Utilizamos Cookies/Tokens estrictamente necesarios para mantener tu sesión iniciada. No usamos cookies de rastreo publicitario.",
       "li2": "Infraestructura: Usamos AWS para almacenamiento público de imágenes y envío de correos, y Vercel Analytics para estadísticas anónimas de tráfico sin rastreo invasivo.",

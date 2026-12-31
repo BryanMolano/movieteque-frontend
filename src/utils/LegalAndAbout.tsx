@@ -31,6 +31,7 @@ export function LegalAndAbout() {
             </Section>
             <Section title={t('legal.privacy.h2')}>
               <p className="font-bold">{t('legal.privacy.p3')}</p>
+              <p>{t('legal.privacy.p4')}</p>
             </Section>
             <Section title={t('legal.privacy.h3')}>
               <List items={[t('legal.privacy.li1'), t('legal.privacy.li2'), t('legal.privacy.li3')]} />

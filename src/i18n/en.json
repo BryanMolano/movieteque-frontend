@@ -79,7 +79,7 @@
     "deleteError": "The group could not be deleted. Try again.",
     "exitGroup": "Leave group",
     "exitModalTitle": "Leave group?",
-    "exitModalBody": "If you leave the group, your recommendations and interactions will be deleted, but your messages will remain.",
+    "exitModalBody": "Your recommendations, interactions and messages will stay in the group, under your username. If there is an interaction you do not want to leave there, delete it before you go.",
     "confirmExit": "Leave",
     "exitSuccess": "You left the group"
   },
@@ -401,6 +401,7 @@
       "p2": "The profile picture is optional. User and group images are stored in a public-access AWS S3 bucket; please note that anyone with the link could view them.",
       "h2": "2. Messages and Chats (Security Warning)",
       "p3": "Text written by users (real-time messages, interactions, and profile descriptions) is stored in the database in plain text (unencrypted). We strongly recommend not sharing sensitive personal information (passwords, credit cards, addresses) through these channels.",
+      "p4": "If you leave a group, your recommendations, interactions and messages stay in it, under your username. If there is an interaction you do not want to leave there, delete it before you go.",
       "h3": "3. Sessions and Third-Party Services",
       "li1": "Sessions: We use strictly necessary Cookies/Tokens to keep you logged in. We do not use tracking or advertising cookies.",
       "li2": "Infrastructure: We use AWS for public image storage and email delivery, and Vercel Analytics for anonymous traffic statistics without invasive tracking.",
