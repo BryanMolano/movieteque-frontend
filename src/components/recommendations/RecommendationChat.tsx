@@ -7,8 +7,8 @@ import { useQueryClient, useQuery } from '@tanstack/react-query';
 import { movietequeApi } from '../../api/MovietequeApi';
 import { io, Socket } from 'socket.io-client';
 import type { RecommendationComplete } from '../../interfaces/RecommendationComplete';
-import type { User } from '../../interfaces/User';
 import { isSameDay, getDateDividerLabel, formatTime } from '../../utils/DateUtils';
+import { personInGroup } from '../../utils/MemberUtils';
 
 interface RecommendationChatProps {
   currentMember: Member | undefined;
@@ -107,13 +107,6 @@ export function RecommendationChat({ recommendation, currentMember }: Recommenda
   };
 
 
-  const getSenderInfo = (messageUser: User) => {
-    const member = recommendation?.group.members.find(m => m.user.id === messageUser.id);
-    return {
-      name: member?.nickname || messageUser.username,
-      imgUrl: messageUser.imgUrl || '/assets/placeholder-avatar.png'
-    };
-  };
   if (!recommendation) return null;
 
   return (
@@ -127,11 +120,11 @@ export function RecommendationChat({ recommendation, currentMember }: Recommenda
       {isLoading && <SystemMessage inline kind="loading">{t('chat.loading')}</SystemMessage>}
       <div className="flex flex-col gap-6">
         {messagesFromDB?.map((msg, index, array) => {
-          const sender = getSenderInfo(msg.user);
+          const { name, hasLeft } = personInGroup(msg.user, recommendation.group.members);
           return (
             <Fragment key={msg.id}>
               {(index === 0 || !isSameDay(msg.createdAt, array[index - 1].createdAt)) && <ChatDivider>{getDateDividerLabel(msg.createdAt, t)}</ChatDivider>}
-              <ChatMessage author={sender.name} time={formatTime(msg.createdAt)} avatarSrc={sender.imgUrl} own={msg.user.id === currentMember?.user.id}>{msg.message}</ChatMessage>
+              <ChatMessage author={name} note={hasLeft ? t('groupMembers.left') : undefined} time={formatTime(msg.createdAt)} avatarSrc={msg.user.imgUrl} own={msg.user.id === currentMember?.user.id}>{msg.message}</ChatMessage>
             </Fragment>
           );
         })}

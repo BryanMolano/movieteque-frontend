@@ -5,6 +5,8 @@ import { Rating, Star } from './Meter';
 
 export interface InteractionCardProps {
   author: string;
+  /** Aclaración bajo el nombre, como que ya no está en el grupo. */
+  note?: string;
   avatarSrc?: string | null;
   /** Número correlativo dentro de la recomendación. */
   number?: number | null;
@@ -26,7 +28,7 @@ export interface InteractionCardProps {
 }
 
 /** Una interacción en la lista: quién, cuánto, cuándo y qué se puede hacer con ella. */
-export function InteractionCard({ author, avatarSrc, number, date, rating, state, visibility, own, onView, onEdit, onDelete, labels = { view: 'Ver', edit: 'Editar', delete: 'Eliminar' } }: InteractionCardProps) {
+export function InteractionCard({ author, note, avatarSrc, number, date, rating, state, visibility, own, onView, onEdit, onDelete, labels = { view: 'Ver', edit: 'Editar', delete: 'Eliminar' } }: InteractionCardProps) {
   const cell = 'h-11 flex-1 px-2 text-label uppercase focus-in';
   return (
     <article className="@container min-w-0 bg-plate rim-line">
@@ -38,6 +40,7 @@ export function InteractionCard({ author, avatarSrc, number, date, rating, state
         )}
       </header>
       <p className="flex flex-wrap gap-x-4 gap-y-1 px-3 py-3 text-data">
+        {note && <span className="w-full text-fg-muted">{note}</span>}
         <span className="text-fg-muted">#{number ?? '?'}</span><span>{date}</span><span>[ {state} ]</span><span>[ {visibility} ]</span>
       </p>
       <footer className="flex divide-x-2 divide-line border-t-2 border-line">

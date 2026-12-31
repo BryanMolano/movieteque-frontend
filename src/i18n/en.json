@@ -92,7 +92,8 @@
     "manageBans": "Manage bans",
     "viewProfile": "View profile",
     "makeAdmin": "Make admin",
-    "makeUser": "Make user"
+    "makeUser": "Make user",
+    "left": "no longer in the group"
   },
   "editGroup": {
     "title": "Edit group",
@@ -291,6 +292,8 @@
     "typeLabel": "Visibility",
     "typePublicDesc": "All users in the group will be able to see this interaction.",
     "typePrivateDesc": "Only the user who made the recommendation will be able to see it.",
+    "typeOnlyPublicDesc": "The person who made the recommendation is no longer in the group, so nobody else could read a private interaction. It can only be public.",
+    "typeOnlyMeDesc": "The person who made the recommendation is no longer in the group: only you can see this interaction.",
     "cancel": "Cancel",
     "confirm": "Create interaction",
     "state": {
@@ -314,7 +317,6 @@
   "viewInteraction": {
     "title": "Interaction details",
     "unknownMovie": "Unknown movie",
-    "anonymousUser": "Anonymous",
     "goToProfile": "Go to profile",
     "noRating": "Not rated",
     "noResponse": "No comment",

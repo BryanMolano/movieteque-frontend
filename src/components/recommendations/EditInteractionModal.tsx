@@ -9,6 +9,7 @@ import { movietequeApi } from "../../api/MovietequeApi";
 import type { Member } from "../../interfaces/Member";
 import { useToast } from "../../contexts/ToastContext";
 import type { RecommendationComplete } from "../../interfaces/RecommendationComplete";
+import { personInGroup } from "../../utils/MemberUtils";
 
 interface EditInteractionModalProps {
   open: boolean;
@@ -74,14 +75,14 @@ export function EditInteractionModal({ open, onClose, interaction, currentMember
       }
     }
   })
-  if (!interaction) return null;
+  if (!interaction || !recommendation) return null;
 
   return (
     <Dialog
       open={open}
       onClose={onClose}
       title={t('editInteractionModal.title')}
-      subtitle={`#${interaction.number ?? '?'} · ${recommendation?.movie.name}`}
+      subtitle={`#${interaction.number ?? '?'} · ${recommendation.movie.name}`}
       actions={[
         { label: t('editInteractionModal.cancel'), onSelect: onClose },
         { label: t('editInteractionModal.confirm'), tone: 'primary', form: 'edit-interaction', loading: editInteractionMutation.isPending },
@@ -89,6 +90,7 @@ export function EditInteractionModal({ open, onClose, interaction, currentMember
     >
       <form id="edit-interaction" noValidate className="grid gap-5" onSubmit={(event) => { event.preventDefault(); editInteractionMutation.mutate(); }}>
         <InteractionFields rating={rating} message={message} state={interactionState} type={interactionType} errors={formErrors}
+          recommenderLeft={personInGroup(recommendation.user, recommendation.group.members).hasLeft} wasPrivate={interaction.type === 'PRIVATE'}
           onRating={setRating} onMessage={setMessage} onState={setInteractionState} onType={setInteractionType} />
       </form>
     </Dialog>

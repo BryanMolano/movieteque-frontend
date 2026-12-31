@@ -11,6 +11,8 @@
  * - `ArtFrame` y `ArtColumn`: en pantallas bajas la imagen se encoge para que se vean el nombre y los datos.
  * - `ButtonLink` es nuevo. `PosterCard` tiene `muted` y `CreditCard` carga las fotos al acercarse.
  * - `Chat` e `Interaction` conservan los espacios de lo que escribe la gente, y `Dialog` traduce «Cerrar».
+ * - `RecommendationShelf`, `InteractionCard` y `ChatMessage` tienen `note`: dice que alguien ya no está en el grupo.
+ * - En `Segmented` y `ChoiceInput` una opción puede ir `disabled`.
  * - `Footer` ocupa dos filas entre 900 y 1200 px, y `SearchHeader` parte la línea de resultados sin dejarla coja.
  * - `movieteque.css` suma «Krypton Wide», la letra del logo que se mueve, y `--below-bar`, el alto libre bajo la barra.
  */

@@ -5,6 +5,7 @@ import type { Interaction } from "../../interfaces/Interaction";
 import type { Member } from "../../interfaces/Member";
 import type { RecommendationComplete } from "../../interfaces/RecommendationComplete";
 import { formatTerminalDate } from "../../utils/DateUtils";
+import { personInGroup } from "../../utils/MemberUtils";
 
 interface ViewInteractionModalProps {
   open: boolean;
@@ -19,22 +20,22 @@ export function ViewInteractionModal({ open, onClose, interaction, recommendatio
   const navigate = useNavigate();
 
   if (!interaction) return null;
-  const author = interaction.member?.nickname || interaction.member?.user?.username || t('viewInteraction.anonymousUser');
+  const { name, hasLeft } = personInGroup(interaction.user, recommendation?.group.members ?? []);
 
   return (
     <Dialog
       open={open}
       onClose={onClose}
       title={t('viewInteraction.title')}
-      subtitle={`#${interaction.number ?? '?'} · ${author}`}
+      subtitle={`#${interaction.number ?? '?'} · ${name}`}
       actions={[
-        { label: `> ${t('viewInteraction.goToProfile')}`, onSelect: () => { onClose(); navigate(`/userProfile/${interaction.member?.user?.id}`); } },
+        { label: `> ${t('viewInteraction.goToProfile')}`, onSelect: () => { onClose(); navigate(`/userProfile/${interaction.user.id}`); } },
         { label: t('viewInteraction.okButton'), tone: 'primary', onSelect: onClose },
       ]}
     >
       <ReviewTicket
         title={recommendation?.movie.name ?? t('viewInteraction.unknownMovie')}
-        author={author}
+        author={hasLeft ? `${name} · ${t('groupMembers.left')}` : name}
         rating={interaction.rating || null}
         labels={{ by: t('viewInteraction.by'), noRating: t('viewInteraction.noRating'), noText: t('viewInteraction.noResponse') }}
         data={[

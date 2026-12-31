@@ -4,6 +4,8 @@ import { Avatar } from './Avatar';
 
 export interface ChatMessageProps {
   author: string;
+  /** Aclaración junto al nombre, como que ya no está en el grupo. */
+  note?: string;
   /** Hora ya formateada. */
   time: string;
   avatarSrc?: string | null;
@@ -13,13 +15,14 @@ export interface ChatMessageProps {
 }
 
 /** Un mensaje. Los demás a la izquierda en petróleo; los propios a la derecha en bronce. */
-export function ChatMessage({ author, time, avatarSrc, own, children }: ChatMessageProps) {
+export function ChatMessage({ author, note, time, avatarSrc, own, children }: ChatMessageProps) {
   return (
     <article className={cx('flex min-w-0 gap-3', own && 'flex-row-reverse')}>
       <Avatar src={avatarSrc} name="" size="sm" className={cx('mt-6', own && 'rim-bronze')} />
       <div className={cx('flex min-w-0 flex-1 flex-col gap-1', own ? 'items-end' : 'items-start')}>
         <p className={cx('flex max-w-full flex-wrap items-baseline gap-x-2 text-data', own && 'justify-end')}>
           <span className="max-w-full truncate font-bold">{author}</span>
+          {note && <span className="text-fg-muted">({note})</span>}
           <time className="shrink-0 text-fg-muted">{time}</time>
         </p>
         <div className={cx('max-w-full px-3 py-2 text-body whitespace-pre-wrap md:max-w-[88%]', own ? 'rim-bronze bg-edge text-on-edge' : 'rim-line bg-plate')}>{children}</div>

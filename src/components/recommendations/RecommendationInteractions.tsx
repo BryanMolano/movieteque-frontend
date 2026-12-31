@@ -11,6 +11,7 @@ import { useToast } from "../../contexts/ToastContext";
 import { EditInteractionModal } from "./EditInteractionModal";
 import { ViewInteractionModal } from "./ViewInteractionModal";
 import { formatTerminalDate } from "../../utils/DateUtils";
+import { personInGroup } from "../../utils/MemberUtils";
 
 interface RecommendationInteractionsProps {
   recommendation: RecommendationComplete | null;
@@ -33,7 +34,7 @@ export function RecommendationInteractions({ recommendation, isOwner, currentMem
 
   const processedInteractions = (recommendation?.interactions || [])
     .filter(interaction => {
-      if (showCurrentUserInteractions) return interaction?.member?.user?.id === currentMember?.user?.id;
+      if (showCurrentUserInteractions) return interaction.user.id === currentMember?.user?.id;
       else if (!showCurrentUserInteractions) return true;
     })
     .filter(interaction => {
@@ -43,7 +44,7 @@ export function RecommendationInteractions({ recommendation, isOwner, currentMem
       else if (stateOption === 'ALL') return true;
     })
     .filter(interaction => {
-      if (interaction.member?.user.id === currentMember?.user?.id) return true;
+      if (interaction.user.id === currentMember?.user?.id) return true;
       if (!isOwner) return interaction.type === 'PUBLIC';
       if (privacySortingOption === 'PUBLIC') return interaction.type === 'PUBLIC';
       else if (privacySortingOption === 'PRIVATE') return interaction.type === 'PRIVATE';
@@ -101,13 +102,15 @@ export function RecommendationInteractions({ recommendation, isOwner, currentMem
         <div className="grid gap-4 p-4">
           {processedInteractions.length === 0 && <SystemMessage inline>{t('interactions.empty')}</SystemMessage>}
           {processedInteractions.map((interaction) => {
-            const own = interaction?.member?.user?.id === currentMember?.user?.id;
+            const own = interaction.user.id === currentMember?.user?.id;
+            const { name, hasLeft } = personInGroup(interaction.user, recommendation?.group.members ?? []);
             return (
               <InteractionCard
                 key={interaction.id}
                 own={own}
-                author={interaction.member?.nickname || interaction.member?.user?.username || t('viewInteraction.anonymousUser')}
-                avatarSrc={interaction.member?.user?.imgUrl}
+                author={name}
+                note={hasLeft ? t('groupMembers.left') : undefined}
+                avatarSrc={interaction.user.imgUrl}
                 number={interaction.number}
                 date={formatTerminalDate(interaction.createdAt)}
                 rating={interaction.rating || null}

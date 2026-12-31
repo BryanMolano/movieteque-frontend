@@ -92,7 +92,8 @@
     "manageBans": "Administrar baneados",
     "viewProfile": "Ver perfil",
     "makeAdmin": "Hacer admin",
-    "makeUser": "Hacer usuario"
+    "makeUser": "Hacer usuario",
+    "left": "ya no está en el grupo"
   },
   "editGroup": {
     "title": "Editar grupo",
@@ -291,6 +292,8 @@
     "typeLabel": "Visibilidad",
     "typePublicDesc": "Todos los usuarios del grupo podrán ver esta interacción.",
     "typePrivateDesc": "Solo el usuario que hizo la recomendación podrá verla.",
+    "typeOnlyPublicDesc": "Quien hizo la recomendación ya no está en el grupo y nadie más podría leer una interacción privada. Por eso solo puede ser pública.",
+    "typeOnlyMeDesc": "Quien hizo la recomendación ya no está en el grupo: solo tú puedes ver esta interacción.",
     "cancel": "Cancelar",
     "confirm": "Crear interacción",
     "state": {
@@ -314,7 +317,6 @@
   "viewInteraction": {
     "title": "Detalle de interacción",
     "unknownMovie": "Película desconocida",
-    "anonymousUser": "Anónimo",
     "goToProfile": "Ir al perfil",
     "noRating": "Sin calificar",
     "noResponse": "No dejó ningún comentario",

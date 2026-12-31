@@ -5,14 +5,16 @@ import { Panel, PosterCard, RecommendationShelf, Segmented, SystemMessage } from
 import type { Member } from '../../interfaces/Member';
 import type { Group } from '../../interfaces/Group';
 import type { Recommendation } from '../../interfaces/Recommendation';
+import type { User } from '../../interfaces/User';
 import { formatTerminalDate } from '../../utils/DateUtils';
+import { personInGroup } from '../../utils/MemberUtils';
 
 interface RecommendationGroupProps {
   members: Member[];
   group: Group;
 }
 interface GroupedUserRecommendations {
-  member: Member;
+  user: User;
   recommendations: Recommendation[];
 }
 type Sort = 'priority' | 'recent';
@@ -38,12 +40,11 @@ export function RecommendationGroup({ members, group }: RecommendationGroupProps
   const currentRecommendations = viewMode === 'ACTIVE' ? activeRecommendations : inactiveRecommendations;
 
   const groupedByUser = currentRecommendations.reduce<GroupedUserRecommendations[]>((acc, rec) => {
-    const existingUser = acc.find(item => item.member.user.id === rec.user.id);
+    const existingUser = acc.find(item => item.user.id === rec.user.id);
     if (existingUser) {
       existingUser.recommendations.push(rec);
     } else {
-      const memberToAdd = members.find(m => m.user.id === rec.user.id);
-      acc.push({ member: memberToAdd!, recommendations: [rec] });
+      acc.push({ user: rec.user, recommendations: [rec] });
     }
     return acc;
   }, []);
@@ -61,13 +62,14 @@ export function RecommendationGroup({ members, group }: RecommendationGroupProps
       {groupedByUser.length === 0 && (
         <SystemMessage inline className="px-4">{viewMode === 'ACTIVE' ? t('recommendationGroup.noActiveRecs') : t('recommendationGroup.noInactiveRecs')}</SystemMessage>
       )}
-      {groupedByUser.map(({ member, recommendations }) => {
-        const { user } = member;
+      {groupedByUser.map(({ user, recommendations }) => {
+        const { name, hasLeft } = personInGroup(user, members);
         const sort = sortPreferences[user.id] || 'recent';
         return (
           <RecommendationShelf
             key={user.id}
-            name={member.nickname || user.username}
+            name={name}
+            note={hasLeft ? t('groupMembers.left') : undefined}
             avatarSrc={user.imgUrl}
             sort={sort}
             onSortChange={(value) => setSortPreferences(prev => ({ ...prev, [user.id]: value }))}

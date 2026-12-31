@@ -8,6 +8,7 @@ import { InteractionFields, type InteractionErrors as FormErrors } from "./Inter
 import { movietequeApi } from "../../api/MovietequeApi";
 import axios from "axios";
 import type { Member } from "../../interfaces/Member";
+import { personInGroup } from "../../utils/MemberUtils";
 
 interface Props {
   open: boolean;
@@ -25,7 +26,9 @@ export function InteractionModal({ open, onClose, recommendation, currentMember 
   const [rating, setRating] = useState<string>('');
   const [message, setMessage] = useState<string>('');
   const [interactionState, setInteractionState] = useState<'UNSEEN' | 'SEEN' | 'SKIPPED'>('UNSEEN');
-  const [interactionType, setInteractionType] = useState<'PUBLIC' | 'PRIVATE'>('PRIVATE');
+  const [chosenType, setChosenType] = useState<'PUBLIC' | 'PRIVATE'>('PRIVATE');
+  const recommenderLeft = Boolean(recommendation && personInGroup(recommendation.user, recommendation.group.members).hasLeft);
+  const interactionType = recommenderLeft ? 'PUBLIC' : chosenType;
 
   const createInteraction = useMutation({
 
@@ -86,8 +89,8 @@ export function InteractionModal({ open, onClose, recommendation, currentMember 
       ]}
     >
       <form id="create-interaction" noValidate className="grid gap-5" onSubmit={(event) => { event.preventDefault(); createInteraction.mutate(); }}>
-        <InteractionFields rating={rating} message={message} state={interactionState} type={interactionType} errors={formErrors}
-          onRating={setRating} onMessage={setMessage} onState={setInteractionState} onType={setInteractionType} />
+        <InteractionFields rating={rating} message={message} state={interactionState} type={interactionType} recommenderLeft={recommenderLeft} errors={formErrors}
+          onRating={setRating} onMessage={setMessage} onState={setInteractionState} onType={setChosenType} />
       </form>
     </Dialog>
   );

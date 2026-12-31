@@ -1,6 +1,6 @@
 import { cx } from './cx';
 
-export interface SegmentedOption<T extends string = string> { value: T; label: string }
+export interface SegmentedOption<T extends string = string> { value: T; label: string; disabled?: boolean }
 
 export interface SegmentedProps<T extends string = string> {
   /** Qué se está eligiendo. Se lee en voz alta, no se ve. */
@@ -21,8 +21,8 @@ export function Segmented<T extends string>({ label, options, value, onChange, s
   return (
     <div role="group" aria-label={label} className={cx('divide-x-2 divide-line', !flush && 'rim-line', block ? 'flex w-full' : 'inline-flex', className)}>
       {options.map((o) => (
-        <button key={o.value} type="button" aria-pressed={o.value === value} onClick={() => onChange?.(o.value)}
-          className={cx('min-w-0 truncate bg-ground uppercase text-fg-muted hover:bg-plate-hover hover:text-fg aria-pressed:reverse focus-in',
+        <button key={o.value} type="button" aria-pressed={o.value === value} disabled={o.disabled} onClick={() => onChange?.(o.value)}
+          className={cx('min-w-0 truncate bg-ground uppercase text-fg-muted hover:bg-plate-hover hover:text-fg aria-pressed:reverse focus-in off disabled:pointer-events-none',
             size === 'sm' ? 'h-8 text-label pointer-coarse:h-11' : 'h-11 text-button', block ? 'flex-1 basis-0 px-0.5' : size === 'sm' ? 'px-3' : 'px-5')}>
           {o.label}
         </button>

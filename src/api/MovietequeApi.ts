@@ -4,6 +4,9 @@ export const movietequeApi = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
 });
 
+/** El servidor respondió que esa persona no puede ver o hacer eso. */
+export const isForbidden = (error: unknown) => axios.isAxiosError(error) && error.response?.status === 403;
+
 movietequeApi.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('movieteque-token'); 
